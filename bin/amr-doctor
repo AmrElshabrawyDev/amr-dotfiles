@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# amr-doctor: checks the amr-dotfiles setup and says what to fix.
+# Run it from zsh or bash: amr-doctor
+# It only reads and measures; it changes nothing.
+
+set -uo pipefail
+# The folder this script is in, unless AMR_DOTFILES says otherwise
+DOTFILES=${AMR_DOTFILES:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
+ok=0 warn=0 bad=0
+
+if [[ -t 1 ]]; then G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' C=$'\e[36m' N=$'\e[0m'; else G= Y= R= C= N=; fi
+pass() { ok=$((ok + 1)); printf '  %s✔%s %s\n' "$G" "$N" "$1"; }
+note() { warn=$((warn + 1)); printf '  %s!%s %s\n' "$Y" "$N" "$1"; [[ -n ${2:-} ]] && printf '      → %s\n' "$2"; return 0; }
+fail() { bad=$((bad + 1)); printf '  %s✘%s %s\n' "$R" "$N" "$1"; [[ -n ${2:-} ]] && printf '      → %s\n' "$2"; return 0; }
+section() { printf '\n%s%s%s\n' "$C" "$1" "$N"; }
+has() { command -v "$1" >/dev/null 2>&1; }
+
+section "Files"
+if [[ -f $DOTFILES/zsh/zshrc ]]; then pass "dotfiles folder: $DOTFILES"
+else fail "dotfiles folder not found: $DOTFILES" "set AMR_DOTFILES, or run install.sh from your clone"; fi
+for file in ~/.zshrc ~/.bashrc; do
+  if [[ ! -e $file ]]; then note "$file is missing" "run install.sh --zsh or --bash"
+  elif grep -q 'amr-dotfiles loader' "$file"; then pass "$file is the amr-dotfiles loader"
+  else note "$file is not the amr-dotfiles loader" "run install.sh to switch (your file is backed up first)"; fi
+done
+# Windows line endings break zsh and bash ("\r: command not found")
+crlf=()
+for file in ~/.zshrc ~/.bashrc ~/.zshrc.local ~/.bashrc.local "$DOTFILES"/zsh/conf.d/*.zsh "$DOTFILES"/bash/bashrc "$DOTFILES"/shell/*.sh; do
+  [[ -f $file ]] && grep -q $'\r' "$file" && crlf+=("$file")
+done
+if ((${#crlf[@]})); then
+  fail "Windows line endings (CRLF) in: ${crlf[*]}" "fix one file: sed -i 's/\\r\$//' FILE   (the repo itself: git add --renormalize .)"
+else pass "no Windows line endings in the shell files"; fi
+
+section "Tools"
+for tool in git zsh starship; do
+  if has "$tool"; then pass "$tool: $("$tool" --version 2>/dev/null | head -n 1)"
+  else fail "$tool is not installed" "see README.md, Requirements"; fi
+done
+if [[ -f $HOME/.oh-my-zsh/oh-my-zsh.sh ]]; then pass "Oh My Zsh: $HOME/.oh-my-zsh"
+else fail "Oh My Zsh is missing" "install.sh --zsh clones it"; fi
+for tool in fzf zoxide eza; do
+  if has "$tool"; then pass "$tool (optional)"; else note "$tool is not installed (optional)"; fi
+done
+
+section "Prompt"
+config=${STARSHIP_CONFIG:-$DOTFILES/starship/starship.toml}
+if [[ $config == "$DOTFILES/starship/starship.toml" ]]; then pass "starship uses the repo config"
+else note "starship uses $config, not the repo config" "unset STARSHIP_CONFIG to use the shared prompt"; fi
+if [[ ${COLORTERM:-} == truecolor || ${COLORTERM:-} == 24bit || -n ${WT_SESSION:-} || ${TERM_PROGRAM:-} == vscode ]]; then
+  pass "the terminal shows full colors"
+else
+  note "this terminal may not show the prompt colors (COLORTERM is not truecolor)" "use Windows Terminal, VS Code, or a terminal with 24-bit color"
+fi
+# Nerd Font icons written as UTF-8 bytes, so any locale prints them
+printf '  Icons check: you should see a folder, a branch and an arrow here →  \xef\x84\x95  \xee\xac\xa7  \xee\x82\xb0\n'
+printf '      → boxes or question marks instead: set a Nerd Font, e.g. MesloLGS NF\n'
+
+section "Speed"
+if has zsh && [[ -f ~/.zshrc ]]; then
+  best=
+  for _ in 1 2 3; do
+    start=${EPOCHREALTIME/[.,]/}   # microseconds (bash 5; no program to start)
+    zsh -i -c exit >/dev/null 2>&1 </dev/null
+    end=${EPOCHREALTIME/[.,]/}
+    ms=$(((end - start) / 1000))
+    [[ -z $best || $ms -lt $best ]] && best=$ms
+  done
+  if ((best < 700)); then pass "zsh starts in ${best} ms (best of 3)"
+  else note "zsh starts in ${best} ms (best of 3)" "run zsh-cache-clear, open a new tab, then check again; see docs/speed.md"; fi
+fi
+cached=0
+for name in starship zoxide fzf dircolors; do [[ -s $HOME/.cache/zsh/$name.zsh ]] && cached=$((cached + 1)); done
+if ((cached)); then pass "$cached startup scripts are cached in ~/.cache/zsh"
+else note "no cached startup scripts yet" "open one new zsh tab: the first start builds the cache"; fi
+
+if [[ ${TERM_PROGRAM:-} == vscode ]]; then
+  section "Editor (VS Code, Cursor, Antigravity)"
+  if ls "$HOME"/.cache/zsh/editor-integration-* >/dev/null 2>&1; then
+    pass "the editor's shell integration path is cached"
+  else
+    note "the editor's shell integration was not found" "open a new terminal in the editor; agents need it to see when commands end"
+  fi
+fi
+
+printf '\n%d ok, %d to look at, %d to fix\n' "$ok" "$warn" "$bad"
+((bad == 0))

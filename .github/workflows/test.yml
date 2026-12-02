@@ -1,0 +1,62 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  themes-and-shells:
+    name: themes, installer, zsh and bash (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Theme files match the palette, contrast checks
+        run: npm test
+
+      - name: Install zsh and strace
+        run: sudo apt-get update && sudo apt-get install -y zsh strace
+
+      # The official installer from starship.rs, into a folder on PATH
+      - name: Install starship
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Shell syntax
+        run: |
+          for f in zsh/zshrc zsh/conf.d/*.zsh; do zsh -n "$f"; done
+          for f in install.sh bash/bashrc bash/bashrc.loader shell/*.sh bin/amr-doctor tests/install.test.sh; do bash -n "$f"; done
+
+      # Clones Oh My Zsh, installs into a throwaway home, starts both shells,
+      # checks that a cached zsh start runs no programs, then restores
+      - name: Installer
+        run: bash tests/install.test.sh
+
+  powershell:
+    name: PowerShell profile (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install oh-my-posh
+        run: choco install oh-my-posh -y --no-progress
+
+      - name: Profile checks
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + $env:Path
+          ./tests/powershell/Test-Profile.ps1 -Runs 3
+
+      - name: Installer dry run
+        shell: pwsh
+        run: ./install.ps1 -DryRun

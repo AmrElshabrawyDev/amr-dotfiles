@@ -1,0 +1,27 @@
+{
+  "schemes": [
+    {
+      "name": "Amr Rich Github",
+      "background": "#151B23",
+      "foreground": "#F0F6FC",
+      "cursorColor": "#F0F6FC",
+      "selectionBackground": "#656C76",
+      "black": "#151B23",
+      "red": "#FF7B72",
+      "green": "#3FB950",
+      "yellow": "#D29922",
+      "blue": "#4493F8",
+      "purple": "#BE8FFF",
+      "cyan": "#39C5CF",
+      "white": "#F0F6FC",
+      "brightBlack": "#656C76",
+      "brightRed": "#FFA198",
+      "brightGreen": "#56D364",
+      "brightYellow": "#E3B341",
+      "brightBlue": "#79C0FF",
+      "brightPurple": "#D2A8FF",
+      "brightCyan": "#56D4DD",
+      "brightWhite": "#F0F6FC"
+    }
+  ]
+}

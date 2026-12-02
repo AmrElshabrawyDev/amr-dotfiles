@@ -1,0 +1,133 @@
+# === amr-dotfiles: bash ===
+# Loaded by ~/.bashrc (bash/bashrc.loader). Two jobs:
+#   1. In Git Bash, hand over to zsh (AMR_START_ZSH=1, the default).
+#   2. Otherwise, a full bash setup with the same prompt and aliases as zsh:
+#      when AMR_START_ZSH=0, when zsh is missing, and in shells without a
+#      terminal (scripts and AI agents run bash this way).
+# One plain bash session: AMR_START_ZSH=0 bash
+
+# ──────────────────────────────
+# zsh in Git Bash on Windows
+# ──────────────────────────────
+if [[ -n $MSYSTEM ]]; then
+  # zsh lives inside Scoop's git folder, so "scoop update git" removes it.
+  # zsh-restore puts it back from the newest archive in ~/zsh-backups.
+  zsh-restore() {
+    local archive
+    archive=$(ls -t "$HOME"/zsh-backups/zsh-5.9-*.tar.gz 2>/dev/null | head -n 1)
+    if [[ -z $archive ]]; then
+      echo "No zsh backup found in ~/zsh-backups"
+      return 1
+    fi
+    tar -xzf "$archive" -C / && echo "zsh restored from $archive: open a new tab."
+  }
+fi
+
+# Only a shell with a real terminal switches to zsh
+if [[ ${AMR_START_ZSH:-1} == 1 && -t 0 && -t 1 ]]; then
+  if command -v zsh >/dev/null 2>&1; then
+    exec zsh
+  elif [[ -n $MSYSTEM ]]; then
+    echo "zsh is missing (probably after 'scoop update git'). Run: zsh-restore"
+  fi
+fi
+
+# ──────────────────────────────
+# Cached init scripts (like _cached_init in zsh)
+# ──────────────────────────────
+# Starting a program costs time on Windows, so each tool's init script is
+# saved once and made again when the tool is updated: Scoop's folder for it
+# (or the program file) is newer than the saved copy. `type -P` and `-nt` are
+# built into bash, so no program starts on a cached run.
+# Usage: _amr_cached_init NAME [--drop TEXT]... COMMAND ARGS...
+# --drop leaves out every line of the script that starts with TEXT.
+_amr_cached_init() {
+  local name=$1 exe installed line text keep cache=$HOME/.cache/bash/$1.bash
+  local -a drop=()
+  shift
+  while [[ $1 == --drop ]]; do drop+=("$2"); shift 2; done
+  exe=$(type -P "$1") || return 0
+  installed=$HOME/scoop/apps/$1/current
+  [[ -e $installed ]] || installed=$exe
+  if [[ ! -s $cache || $installed -nt $cache ]]; then
+    mkdir -p "${cache%/*}"
+    if "$@" > "$cache.tmp" 2>/dev/null && [[ -s $cache.tmp ]]; then
+      if ((${#drop[@]})); then
+        while IFS= read -r line || [[ -n $line ]]; do
+          keep=1
+          for text in "${drop[@]}"; do [[ $line == "$text"* ]] && keep=0; done
+          if ((keep)); then printf '%s\n' "$line"; fi
+        done < "$cache.tmp" > "$cache"
+      else
+        mv -f "$cache.tmp" "$cache"
+      fi
+    fi
+    rm -f "$cache.tmp"
+  fi
+  if [[ -s $cache ]]; then source "$cache"; fi
+}
+bash-cache-clear() { rm -f "$HOME"/.cache/bash/*.bash && echo "Cleared. Open a new tab."; }
+
+# ──────────────────────────────
+# History
+# ──────────────────────────────
+HISTSIZE=100000
+HISTFILESIZE=200000
+HISTCONTROL=ignoreboth:erasedups   # no duplicates, no lines that start with a space
+HISTIGNORE="ls:ll:cd:pwd:exit:date:* --help:clear:history"
+HISTTIMEFORMAT="%F %T "
+shopt -s histappend                # add to the history file, never overwrite it
+shopt -s cmdhist                   # a multi-line command is saved as one entry
+
+# ──────────────────────────────
+# Shell options
+# ──────────────────────────────
+shopt -s checkwinsize              # follow the window size
+shopt -s autocd                    # type a folder name to cd into it
+shopt -s cdspell dirspell          # fix small typos in folder names
+shopt -s globstar                  # ** matches folders at any depth
+shopt -s nocaseglob                # *.JPG matches photo.jpg
+
+export LESS='-R -F -X'             # same pager settings as zsh
+
+# ──────────────────────────────
+# Aliases (the same as zsh)
+# ──────────────────────────────
+source "$AMR_DOTFILES/shell/aliases.sh"
+source "$AMR_DOTFILES/shell/git-aliases.sh"
+alias grep='grep --color=auto'
+
+# ──────────────────────────────
+# Tools
+# ──────────────────────────────
+_amr_cached_init fzf fzf --bash          # Ctrl+R history search, Ctrl+T files
+_amr_cached_init zoxide zoxide init bash # "z name" jumps to a folder you use
+
+# The prompt shows the package manager's icon next to the Node.js version, like
+# the oh-my-posh theme (see zsh/conf.d/40-tools.zsh). Starship runs it before
+# each prompt, after it has saved the last command's exit status.
+_amr_node_pm() {
+  local icon=
+  if   [[ -e pnpm-lock.yaml ]]; then icon=$'\xef\x80\x8a '
+  elif [[ -e yarn.lock ]]; then icon=$'\xee\x9a\xa7 '
+  elif [[ -e bun.lockb || -e bun.lock ]]; then icon=$'\xee\x9d\xaf'
+  elif [[ -e package-lock.json || -e package.json ]]; then icon=$'\xee\x98\x96 '
+  fi
+  if [[ -n $icon ]]; then export AMR_NODE_PM=$icon; else unset AMR_NODE_PM; fi
+}
+starship_precmd_user_func=_amr_node_pm
+
+# starship, the same prompt as zsh, with the config from this repo (a
+# STARSHIP_CONFIG you set yourself wins). The full script, so starship starts
+# once.
+# Its bash script also times every command by starting `starship time`: once
+# when a shell opens and twice per command (zsh reads the clock without
+# starting a program). This prompt does not show how long a command took, so
+# the timer is left out: the dropped line starts it when a shell opens, and
+# PS0 starts it before each command. PS2 (the "..." continuation text) is
+# also left out, because it starts starship when a shell opens; it is written
+# below in the theme's white, like oh-my-posh's " ... ".
+export STARSHIP_CONFIG="${STARSHIP_CONFIG:-$AMR_DOTFILES/starship/starship.toml}"
+_amr_cached_init starship --drop 'STARSHIP_START_TIME=$(' --drop 'PS2=' starship init bash --print-full-init
+PS2=$'\[\e[38;2;255;255;255m\] ... \[\e[0m\] '
+PS0=${PS0//'${STARSHIP_START_TIME:$((STARSHIP_START_TIME="$(starship_preexec_ps0)",STARSHIP_PREEXEC_READY=0,0)):0}'/}

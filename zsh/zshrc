@@ -1,0 +1,38 @@
+# ====================================
+# amr-dotfiles: zsh (Oh My Zsh + starship), tuned for Git Bash on Windows
+# ====================================
+# amr-dotfiles loader, installed as ~/.zshrc. The settings live in small files under conf.d/:
+#   0*-*.zsh load BEFORE Oh My Zsh (caches that make it start faster)
+#   [1-9]*-*.zsh load AFTER it (tools, aliases, functions, integrations)
+# Personal settings go in ~/.zshrc.local, which this repo never touches.
+
+export AMR_DOTFILES="${AMR_DOTFILES:-$HOME/.config/amr-dotfiles}"
+export ZSH="$HOME/.oh-my-zsh"
+
+# starship draws the prompt, so Oh My Zsh loads no theme
+ZSH_THEME=""
+
+# Remind about Oh My Zsh updates every 2 weeks instead of updating silently.
+# An old Oh My Zsh misses the startup caches this setup relies on.
+zstyle ':omz:update' mode reminder
+zstyle ':omz:update' frequency 14
+
+# Skip compaudit, the check that completion folders are not writable by other
+# users: about 260 ms per tab on Windows, where Git Bash reports file
+# permissions loosely, so the check protects little there.
+export ZSH_DISABLE_COMPFIX=true
+
+# zsh-autosuggestions and zsh-syntax-highlighting ship with Oh My Zsh
+# (since late 2026); syntax highlighting must stay last.
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+
+for _amr_file in "$AMR_DOTFILES"/zsh/conf.d/0*.zsh(N); do source "$_amr_file"; done
+
+source "$ZSH/oh-my-zsh.sh"
+
+for _amr_file in "$AMR_DOTFILES"/zsh/conf.d/[1-9]*.zsh(N); do source "$_amr_file"; done
+unset _amr_file
+
+# An `if`, not `&&`: a missing file must not leave $? at 1, or the first
+# prompt would show the red "last command failed" chevrons.
+if [[ -r ~/.zshrc.local ]]; then source ~/.zshrc.local; fi

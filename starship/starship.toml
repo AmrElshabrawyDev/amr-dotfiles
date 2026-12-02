@@ -1,0 +1,199 @@
+# ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+# ┃                ⚡ AMR STARSHIP PROMPT (zsh / bash) ⚡              ┃
+# ┃     The same layout, shapes and colors as the oh-my-posh theme    ┃
+# ┃          (oh-my-posh/amr.omp.json), used by PowerShell.           ┃
+# ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+#
+# Layout (both prompts):
+#   ❯ [ OS user ] ❯ [ path ] ❯ [ git ] ❯ ─────── ❮ [ python ] [ node ] ❮ [ ⏰ time ] ❮
+#   ❯
+#
+# The ❯ / ❮ chevrons turn green after a command succeeds and red after it fails.
+# Each segment starts with a notch ([] drawn "inverted") and ends with an arrow.
+#
+# The colors live in [palettes.amr] at the bottom. Change them in
+# themes/palette.json and run `node scripts/build-themes.mjs` so the
+# oh-my-posh theme and Windows Terminal get the same change.
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false # oh-my-posh does not add a blank line either
+command_timeout = 500 # a version lookup slower than this is skipped, not waited on
+palette = "amr"
+
+format = """
+$character\
+[\ue0b0](fg:night inverted)$os[\ue0b0](fg:night bg:night)$username[\ue0b0](fg:night)\
+$character\
+[\ue0b0](fg:sky inverted)$directory[\ue0b0](fg:sky)\
+$character\
+([\ue0b0](fg:lime inverted)$git_branch$git_status[ ](bg:lime)[\ue0b0](fg:lime))\
+$character\
+$fill\
+$status\
+([\ue0b2](fg:sky)$python[\ue0b2](fg:sky inverted))\
+([\ue0b2](fg:lime)${env_var.AMR_NODE_PM}$nodejs[\ue0b2](fg:lime inverted))\
+$status\
+[\ue0b2](fg:night)$time[\ue0b2](fg:night inverted)\
+$status
+$character """
+
+continuation_prompt = "[ ... ](fg:white) "
+
+# ──────────────────────────────
+# ❯ CHEVRONS (exit status colors)
+# ──────────────────────────────
+# Left side and second line: green or red ❯
+[character]
+format = "$symbol"
+success_symbol = "[\ue0b0](fg:ok inverted)[\ue0b0](fg:ok)"
+error_symbol = "[\ue0b0](fg:error inverted)[\ue0b0](fg:error)"
+vimcmd_symbol = "[\ue0b0](fg:ok inverted)[\ue0b0](fg:ok)"
+
+# Right side: the mirrored ❮, in the same colors
+[status]
+disabled = false
+format = "$symbol"
+success_symbol = "[\ue0b2](fg:ok)[\ue0b2](fg:ok inverted)"
+symbol = "[\ue0b2](fg:error)[\ue0b2](fg:error inverted)"
+recognize_signal_code = false # Ctrl+C is red too, like oh-my-posh
+
+[fill]
+symbol = " "
+
+# ──────────────────────────────
+# 🖥️ OS + USER
+# ──────────────────────────────
+[os]
+disabled = false
+style = "bg:night fg:white"
+format = "[ $symbol]($style)"
+
+[os.symbols]
+# The same icons oh-my-posh uses: Windows, macOS and plain Linux come from the
+# theme's own options (with a space), distributions from oh-my-posh's defaults.
+Windows = "\ue70f "
+Macos = "\ue711 "
+Linux = "\ue712 "
+Ubuntu = "\uf31b"
+Debian = "\uf306"
+Fedora = "\uf30a"
+Arch = "\uf303"
+Alpine = "\uf300"
+Mint = "\U000f08ed"
+Manjaro = "\uf312"
+openSUSE = "\uf314"
+Gentoo = "\uf30d"
+NixOS = "\uf313"
+Raspbian = "\uf315"
+Redhat = "\uf316"
+CentOS = "\uf304"
+
+[username]
+show_always = true
+style_user = "bg:night fg:lime"
+style_root = "bg:night fg:lime"
+format = "[$user ]($style)"
+
+# ──────────────────────────────
+# 📁 PATH: 🏰 › folder › current  (like oh-my-posh "agnoster_short")
+# ──────────────────────────────
+[directory]
+style = "bg:sky fg:black"
+format = "[ $path]($style)"
+home_symbol = "🏰"
+truncation_length = 0 # the substitutions below do the shortening
+truncate_to_repo = false
+use_os_path_sep = false
+read_only = ""
+
+# Applied in order to the path after ~ became 🏰
+[[directory.substitutions]]
+from = '^/(.+)$' # /usr/share → usr/share (keeps a lone "/")
+to = '${1}'
+regex = true
+
+[[directory.substitutions]]
+from = '^([^/]+)/.+/([^/]+)$' # three or more parts: first › folder › current
+to = "${1} \ue0b1 \uf115 \ue0b1 ${2}"
+regex = true
+
+[[directory.substitutions]]
+from = '^([^/]+)/([^/]+)$' # two parts: first › current
+to = "${1} \ue0b1 ${2}"
+regex = true
+
+# ──────────────────────────────
+# 🌿 GIT
+# ──────────────────────────────
+# oh-my-posh also changes this segment's color when the repo has changes or is
+# ahead/behind. Starship cannot change a segment's color by state, so it shows
+# ⇡ ⇣ counts instead.
+[git_branch]
+symbol = "\ueb27 "
+style = "bg:lime fg:ink"
+format = "[ $symbol$branch]($style)"
+truncation_length = 25
+truncation_symbol = ""
+
+[git_status]
+style = "bg:lime fg:ink"
+format = "[( \uf046 $staged)( \uf044$untracked$modified$deleted$renamed$conflicted)( \ueb4b $stashed)( $ahead_behind)]($style)"
+staged = "+${count}"
+untracked = " ?${count}"
+modified = " ~${count}"
+deleted = " -${count}"
+renamed = " >${count}"
+conflicted = " x${count}"
+stashed = "${count}"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇡${ahead_count}⇣${behind_count}"
+
+# ──────────────────────────────
+# 💻 LANGUAGES (only inside a project that uses them)
+# ──────────────────────────────
+[python]
+style = "bg:sky fg:black"
+format = "[ \ue235 ${version}( | $virtualenv) ]($style)"
+version_format = "${raw}"
+python_binary = ["./venv/bin/python", "python", "python3"]
+
+# The package manager icon in front of the Node.js version. Starship cannot
+# read lock files, so the shell sets AMR_NODE_PM before each prompt
+# (zsh/conf.d/40-tools.zsh, bash/bashrc), with the same icons as oh-my-posh.
+[env_var.AMR_NODE_PM]
+style = "bg:lime fg:ink"
+format = "[ $env_value]($style)"
+
+[nodejs]
+symbol = "\ue617 "
+style = "bg:lime fg:ink"
+format = "[ ${version} $symbol]($style)"
+version_format = "${raw}"
+
+# ──────────────────────────────
+# ⏰ TIME
+# ──────────────────────────────
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "bg:night fg:white"
+format = "[ ⏰ $time ]($style)"
+
+# ──────────────────────────────
+# 🎨 PALETTE (generated from themes/palette.json)
+# ──────────────────────────────
+[palettes.amr]
+ok = "#33DD2D"
+error = "#F1184C"
+night = "#003543"
+white = "#FFFFFF"
+lime = "#D2FF5E"
+sky = "#0087D8"
+black = "#000000"
+ink = "#193549"
+git_changed = "#FFA07A"
+git_diverged = "#FA8072"
+git_ahead = "#20B2AA"
+git_behind = "#FF7F50"

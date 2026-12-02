@@ -1,0 +1,4 @@
+# Login shells (Git Bash, a new Windows Terminal tab) read this file, and it
+# hands over to ~/.profile and ~/.bashrc, like Git for Windows' own version.
+test -f ~/.profile && . ~/.profile
+test -f ~/.bashrc && . ~/.bashrc

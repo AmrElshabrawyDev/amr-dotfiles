@@ -1,0 +1,7 @@
+# Every text file is stored and checked out with LF line endings, on Windows
+# too: zsh and bash fail on CRLF ("\r: command not found"), and PowerShell
+# reads LF fine.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary

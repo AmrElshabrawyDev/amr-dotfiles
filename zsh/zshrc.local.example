@@ -1,0 +1,14 @@
+# ~/.zshrc.local: personal settings, loaded last by ~/.zshrc.
+# amr-dotfiles never overwrites this file. Copy what you need from here.
+
+# Prefer one Python over another on PATH (example: Scoop's Python)
+# path=("$HOME/scoop/apps/python/current" $path)
+
+# Jump to your projects folder
+# dev() { cd ~/projects && ls }
+
+# Windows Terminal layout: editor on the left, dev server on the right, a shell below
+# alias dev-setup='wt -w 0 new-tab --title "Dev" -d . nvim \; split-pane -V -s 0.30 -d . pnpm dev \; focus-pane -t 0 \; split-pane -H -s 0.30 -d .'
+
+# Your own editors and tools
+# alias ag='antigravity-ide'

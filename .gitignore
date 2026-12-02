@@ -1,0 +1,21 @@
+# Personal files: they stay on your machine and are never committed
+*.local
+*.local.*
+!*.local.example
+!*.local.example.*
+.env
+.env.*
+
+# Shell history and backups can hold tokens or private paths
+.zsh_history
+.bash_history
+*_history
+*.backup*
+*.bak
+zsh-backups/
+
+# Caches and editors
+.cache/
+node_modules/
+.DS_Store
+Thumbs.db

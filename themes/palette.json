@@ -1,0 +1,41 @@
+{
+  "$comment": "The one place for colors. Run `node scripts/build-themes.mjs` after a change: it updates starship, oh-my-posh and the Windows Terminal scheme. `node --test tests/` checks contrast.",
+  "prompt": {
+    "ok": "#33DD2D",
+    "error": "#F1184C",
+    "night": "#003543",
+    "white": "#FFFFFF",
+    "lime": "#D2FF5E",
+    "sky": "#0087D8",
+    "black": "#000000",
+    "ink": "#193549",
+    "git_changed": "#FFA07A",
+    "git_diverged": "#FA8072",
+    "git_ahead": "#20B2AA",
+    "git_behind": "#FF7F50"
+  },
+  "terminal": {
+    "$comment": "Windows Terminal scheme, from the terminal colors of the Rich Github VS Code theme (github.com/AmrElshabrawyDev/rich-black-theme).",
+    "name": "Amr Rich Github",
+    "background": "#151B23",
+    "foreground": "#F0F6FC",
+    "cursorColor": "#F0F6FC",
+    "selectionBackground": "#656C76",
+    "black": "#151B23",
+    "red": "#FF7B72",
+    "green": "#3FB950",
+    "yellow": "#D29922",
+    "blue": "#4493F8",
+    "purple": "#BE8FFF",
+    "cyan": "#39C5CF",
+    "white": "#F0F6FC",
+    "brightBlack": "#656C76",
+    "brightRed": "#FFA198",
+    "brightGreen": "#56D364",
+    "brightYellow": "#E3B341",
+    "brightBlue": "#79C0FF",
+    "brightPurple": "#D2A8FF",
+    "brightCyan": "#56D4DD",
+    "brightWhite": "#F0F6FC"
+  }
+}

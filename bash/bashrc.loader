@@ -1,0 +1,21 @@
+# amr-dotfiles loader, installed as ~/.bashrc.
+# Your own additions go in ~/.bashrc.local: this file is replaced when you
+# reinstall.
+
+# Scripts and non-interactive shells skip all of this
+[[ $- != *i* ]] && return
+
+export AMR_DOTFILES="${AMR_DOTFILES:-$HOME/.config/amr-dotfiles}"
+
+# 1 = open zsh in Git Bash (the installer's --zsh), 0 = stay in bash (--bash)
+: "${AMR_START_ZSH:=1}"
+
+if [[ -r $AMR_DOTFILES/bash/bashrc ]]; then
+  source "$AMR_DOTFILES/bash/bashrc"
+else
+  echo "amr-dotfiles: $AMR_DOTFILES/bash/bashrc not found. Set AMR_DOTFILES to the folder you cloned."
+fi
+
+# An `if`, not `&&`: a missing file must not leave $? at 1, or the first
+# prompt would show the red "last command failed" chevrons.
+if [[ -r ~/.bashrc.local ]]; then source ~/.bashrc.local; fi

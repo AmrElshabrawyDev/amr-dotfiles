@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Tests install.sh in a throwaway home folder: dry run, install, reinstall,
+# bash mode, restore, and that the installed shells start without errors.
+# Run: bash tests/install.test.sh
+# Oh My Zsh is cloned by the installer (network), unless OMZ_SOURCE points to
+# a local copy to use instead.
+
+set -uo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+work=$(mktemp -d "${TMPDIR:-/tmp}/amr-install-test.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+passed=0 failed=0
+check() { # check "name" command...
+  local name=$1; shift
+  if "$@"; then passed=$((passed + 1)); printf '  ok    %s\n' "$name"
+  else failed=$((failed + 1)); printf '  FAIL  %s\n' "$name"; fi
+}
+contains() { grep -qF -- "$2" "$1"; }
+lacks() { ! grep -qF -- "$2" "$1"; }
+same_tree() { diff -r "$1" "$2" >/dev/null; }
+
+export HOME=$work/home
+mkdir -p "$HOME"
+printf 'OLD-ZSHRC\n' > "$HOME/.zshrc"
+printf 'OLD-BASHRC\n' > "$HOME/.bashrc"
+if [[ -n ${OMZ_SOURCE:-} ]]; then cp -r "$OMZ_SOURCE" "$HOME/.oh-my-zsh"; fi
+install() { (cd "$work" && "$repo/install.sh" "$@") > "$work/out.txt" 2>&1; }
+
+echo "dry run"
+cp -r "$HOME" "$work/home-before"
+install --dry-run --zsh
+check "changes nothing" same_tree "$work/home-before" "$HOME"
+check "says it is a dry run" contains "$work/out.txt" "Dry run: nothing was changed."
+
+echo "install --zsh"
+install --zsh
+check "exit status 0" test $? -eq 0
+check "~/.zshrc is the loader" contains "$HOME/.zshrc" "amr-dotfiles loader"
+check "~/.zshrc points at this repo" contains "$HOME/.zshrc" "AMR_DOTFILES:-$repo}"
+check "~/.bashrc hands over to zsh" contains "$HOME/.bashrc" ': "${AMR_START_ZSH:=1}"'
+check "~/.bash_profile created" test -f "$HOME/.bash_profile"
+backups=("$HOME"/.config/amr-dotfiles-backup/*/)
+check "one backup folder" test ${#backups[@]} -eq 1
+check "backup keeps the old ~/.zshrc" contains "${backups[0]}.zshrc" "OLD-ZSHRC"
+check "backup keeps the old ~/.bashrc" contains "${backups[0]}.bashrc" "OLD-BASHRC"
+check "Oh My Zsh is there" test -f "$HOME/.oh-my-zsh/oh-my-zsh.sh"
+
+echo "the installed shells start cleanly"
+zsh_err=$(cd "$HOME" && TERM=xterm-256color zsh -i -c 'print -r -- "$AMR_DOTFILES|${+functions[_cached_init]}"' 2>&1 >"$work/zsh.out")
+check "zsh starts with no error output" test -z "$zsh_err"
+check "zsh loaded the repo modules" contains "$work/zsh.out" "$repo|1"
+if command -v strace >/dev/null 2>&1; then
+  # Speed is the point of this setup: once the caches exist, opening a tab
+  # must start no programs at all (each costs tens of ms on Windows)
+  (cd "$HOME" && zsh -i -c exit >/dev/null 2>&1) # builds the caches
+  (cd "$HOME" && strace -f -qq -e trace=execve -o "$work/strace.txt" zsh -i -c exit >/dev/null 2>&1)
+  programs=$(($(grep -c execve "$work/strace.txt") - 1))
+  check "a cached zsh start runs no programs (found $programs)" test "$programs" -eq 0
+else
+  echo "  skip  program count (strace is not installed)"
+fi
+bash_err=$(cd "$HOME" && TERM=xterm-256color AMR_START_ZSH=0 bash -i -c 'echo "$AMR_DOTFILES|$(type -t gst)"' 2>&1 >"$work/bash.out" | grep -v 'job control\|process group')
+check "bash starts with no error output" test -z "$bash_err"
+check "bash loaded the aliases" contains "$work/bash.out" "$repo|alias"
+
+echo "reinstall"
+sleep 1 # a new backup would get a new folder name
+install --zsh
+backups=("$HOME"/.config/amr-dotfiles-backup/*/)
+check "no second backup of our own loaders" test ${#backups[@]} -eq 1
+
+echo "install --bash"
+install --bash
+check "~/.bashrc stays in bash" contains "$HOME/.bashrc" ': "${AMR_START_ZSH:=0}"'
+
+echo "restore"
+install --restore
+check "~/.zshrc is back" contains "$HOME/.zshrc" "OLD-ZSHRC"
+check "~/.bashrc is back" contains "$HOME/.bashrc" "OLD-BASHRC"
+check "loader is gone from ~/.zshrc" lacks "$HOME/.zshrc" "amr-dotfiles loader"
+
+printf '\n%d passed, %d failed\n' "$passed" "$failed"
+((failed == 0))

@@ -1,0 +1,11 @@
+{
+  "name": "amr-dotfiles",
+  "private": true,
+  "description": "Amr's terminal setup: zsh, bash and PowerShell with one prompt and one palette",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-themes.mjs",
+    "test": "node scripts/build-themes.mjs --check && node --test tests/themes.test.mjs"
+  },
+  "license": "MIT"
+}

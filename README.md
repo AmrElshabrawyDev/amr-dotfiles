@@ -1,0 +1,242 @@
+<div align="center">
+  <img src="docs/screenshots/cover.png" alt="amr-dotfiles: the same prompt in zsh, bash and PowerShell, in Windows Terminal" width="100%">
+
+  <h1>amr-dotfiles</h1>
+
+  <p>One prompt and one color palette for zsh, bash and PowerShell, tuned to open a new terminal tab on Windows in 0.6 seconds.</p>
+
+  <p>
+    <a href="https://github.com/AmrElshabrawyDev/rich-black-theme"><strong>The VS Code theme</strong></a> ·
+    <a href="docs/speed.md">How it got 5× faster</a> ·
+    <a href="#getting-started">Install it</a>
+  </p>
+</div>
+
+## Overview
+
+**The problem:** a new zsh tab in Git Bash took **3.09 seconds** to open. AI
+agents in VS Code kept waiting on commands that had already finished. And zsh
+and PowerShell each had their own look.
+
+**The solution:** a small, tested setup. Tool scripts are cached so a new tab
+starts no programs. The editor's shell integration loads into zsh. One palette
+file feeds a starship prompt (zsh, bash) and an oh-my-posh prompt (PowerShell),
+built to match.
+
+**The result:** a new tab opens in **0.60–0.64 s** (5× faster), a cached zsh
+start runs **0 programs** (it ran several), and each prompt starts starship
+**once** instead of twice. The two prompts match: both were rendered and
+compared color by color. See [docs/speed.md](docs/speed.md).
+
+## Features
+
+- **Same prompt everywhere**: zsh and bash (starship) and PowerShell (oh-my-posh) show the same segments, shapes and colors.
+- **Red or green at a glance**: the arrows between segments turn red when the last command failed.
+- **Fast on Windows**: cached init scripts; no `git version`, `dircolors` or extra starship runs on every tab.
+- **Works with AI agents in VS Code, Cursor and Antigravity**: zsh loads the editor's shell integration, so agents see when a command ends.
+- **Same shortcuts in every shell**: `gst`, `gco`, `gp`, `ni`, `pnd`... mean the same in zsh, bash and PowerShell.
+- **Safe to try**: the installer backs up every file it replaces, has `--dry-run`, and `--restore` puts everything back.
+- **`amr-doctor`**: one command checks the whole setup and says what to fix.
+- **Readable colors**: contrast checked by tests (text 4.5:1, status arrows 3:1).
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Shells | zsh 5.9 + Oh My Zsh, bash 5, PowerShell 7 |
+| Prompts | starship (zsh, bash), oh-my-posh (PowerShell) |
+| Terminal | Windows Terminal (color scheme as a fragment), Git Bash on Windows |
+| Helpers | fzf, zoxide, eza (all optional) |
+| Build and tests | Node.js 22 (`node:test`), bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
+
+## Getting started
+
+### Requirements
+
+- Git
+- A [Nerd Font](https://www.nerdfonts.com/), for example **MesloLGS NF**, set as your terminal font
+- For zsh and bash: [starship](https://starship.rs), and zsh (on Windows: [zsh in Git Bash](docs/zsh-on-windows.md))
+- For PowerShell 7: [oh-my-posh](https://ohmyposh.dev)
+- Optional: fzf, zoxide, eza, and the PowerShell modules PSFzf and Terminal-Icons
+
+### Setup
+
+```bash
+git clone https://github.com/AmrElshabrawyDev/amr-dotfiles.git ~/.config/amr-dotfiles
+```
+
+```bash
+cd ~/.config/amr-dotfiles
+```
+
+Preview what will change, then install:
+
+```bash
+./install.sh --zsh --dry-run
+```
+
+```bash
+./install.sh --zsh
+```
+
+| Option | What you get |
+| --- | --- |
+| `--zsh` | zsh + Oh My Zsh + starship; Git Bash opens zsh |
+| `--bash` | bash only, with the same prompt and aliases |
+| `--all` | `--zsh`, plus PowerShell when `pwsh` is installed |
+| `--restore` | puts back your files from the last backup |
+
+PowerShell 7 on its own:
+
+```powershell
+.\install.ps1 -DryRun
+```
+
+```powershell
+.\install.ps1
+```
+
+Then in Windows Terminal: **Settings → Defaults → Appearance → Color scheme →
+Amr Rich Github**, font **MesloLGS NF**.
+
+#### One-line install
+
+> **Read a script before you run it.** These download and run the installer
+> straight from GitHub. Read it first:
+> [install.sh](install.sh), [install.ps1](install.ps1).
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AmrElshabrawyDev/amr-dotfiles/main/install.sh | bash -s -- --zsh
+```
+
+```powershell
+irm https://raw.githubusercontent.com/AmrElshabrawyDev/amr-dotfiles/main/install.ps1 | iex
+```
+
+### Environment variables
+
+| Name | Used for | Required |
+| --- | --- | --- |
+| `AMR_DOTFILES` | Where the repo is (the installer writes it into the loaders) | No |
+| `AMR_START_ZSH` | `0` keeps a Git Bash tab in bash: `AMR_START_ZSH=0 bash` | No |
+| `STARSHIP_CONFIG` | Set it to use your own starship config instead of the repo's | No |
+
+### Your own settings
+
+The installer never edits these, and git ignores them:
+
+| Shell | File | Example |
+| --- | --- | --- |
+| zsh | `~/.zshrc.local` | [zsh/zshrc.local.example](zsh/zshrc.local.example) |
+| bash | `~/.bashrc.local` | |
+| PowerShell | `profile.local.ps1` next to `$PROFILE` | [powershell/profile.local.example.ps1](powershell/profile.local.example.ps1) |
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `amr-doctor` | Checks the setup: files, tools, line endings, icons, start time |
+| `zconfig zsh\|local\|starship\|colors\|git` | Opens a config file in your editor |
+| `zsh-cache-clear` / `bash-cache-clear` / `Clear-AmrCache` | Rebuilds the startup cache on the next tab |
+| `zsh-restore` | Puts zsh back into Git after `scoop update git` |
+| `npm run build` | Writes the palette into the starship, oh-my-posh and Windows Terminal files |
+| `npm test` | Checks the theme files match the palette, and contrast |
+| `bash tests/install.test.sh` | Installs into a throwaway home and checks everything |
+| `pwsh -File tests/powershell/Test-Profile.ps1` | Checks the PowerShell profile in throwaway shells |
+
+### Shortcuts in every shell
+
+| Shortcut | Runs | | Shortcut | Runs |
+| --- | --- | --- | --- | --- |
+| `gst` | `git status` | | `ni` | `npm install` |
+| `gs` | `git status -sb` | | `nrd` | `npm run dev` |
+| `ga` | `git add` | | `pni` | `pnpm install` |
+| `gc` | `git commit` | | `pnd` | `pnpm dev` |
+| `gco` | `git checkout` | | `..` | `cd ..` |
+| `gp` / `gl` | `git push` / `git pull` | | `z name` | jump to a folder you use (zoxide) |
+| `gsta` / `gstp` | `git stash push` / `pop` | | `c` | `code` |
+
+## Project structure
+
+```text
+zsh/zshrc              # loader, installed as ~/.zshrc
+zsh/conf.d/            # 0*.zsh before Oh My Zsh (caches), [1-9]*.zsh after
+bash/                  # bashrc (setup), bashrc.loader (~/.bashrc), bash_profile
+shell/                 # aliases shared by zsh and bash
+powershell/            # profile.ps1, the $PROFILE loader, a local example
+starship/starship.toml # the prompt for zsh and bash
+oh-my-posh/            # the prompt for PowerShell
+themes/palette.json    # every color, in one place
+windows-terminal/      # the color scheme fragment (generated)
+scripts/               # build-themes.mjs
+bin/amr-doctor         # the setup check
+tests/                 # theme, installer and PowerShell tests
+docs/                  # zsh on Windows, speed, screenshots
+```
+
+## Testing
+
+- **Themes** (`node:test`, 33 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt text reads at 4.5:1 or more, and the status arrows reach 3:1 against the terminal.
+- **Installer** (21 checks): dry run changes nothing, backups keep your old files, both shells start without errors, a cached zsh start runs no programs, and restore brings everything back.
+- **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, and the startup time is measured.
+- Each check was proved able to fail by breaking the code on purpose first.
+
+```bash
+npm test
+```
+
+```bash
+bash tests/install.test.sh
+```
+
+## Key decisions
+
+- **Loaders, not symlinks:** `~/.zshrc` is a small file that reads the repo. Symlinks need admin rights or Developer Mode on Windows; a loader works everywhere, and `git pull` updates you.
+- **starship in zsh and bash, oh-my-posh in PowerShell:** each is the fastest fit for its shell. The starship config was built from the oh-my-posh theme and checked against it, so they look the same.
+- **A Windows Terminal fragment:** the color scheme goes in its own file, which Windows Terminal reads by itself, so `settings.json` is never edited.
+- **Report, don't install:** the installers list missing tools with the command to get them, instead of installing programs behind your back.
+
+### Known differences between the two prompts
+
+- oh-my-posh changes the git segment's color when the repo has changes or is ahead/behind; starship cannot, so it shows `⇡` `⇣` counts.
+- oh-my-posh shows a 🔒 on the second line when you run as administrator; starship has no matching segment.
+
+## Roadmap
+
+- [ ] Screenshots of all three shells for the cover
+- [ ] Publish the VS Code theme to Open VSX, for Cursor and Antigravity
+- [ ] `amr-doctor` for PowerShell
+
+## Credits
+
+[Oh My Zsh](https://ohmyz.sh), [starship](https://starship.rs),
+[oh-my-posh](https://ohmyposh.dev), [fzf](https://github.com/junegunn/fzf),
+[zoxide](https://github.com/ajeetdsouza/zoxide) and [eza](https://github.com/eza-community/eza).
+For an eza color theme, see [eza-themes](https://github.com/eza-community/eza-themes)
+and put the file in `~/.config/eza/theme.yml`.
+
+## License
+
+MIT © 2026 Amr Elshabrawy
+
+---
+
+<div align="center">
+  <a href="https://amrelshabrawydev.github.io">
+    <img src="https://amrelshabrawydev.github.io/logo-512.png" alt="Amr Elshabrawy logo" width="72" height="72">
+  </a>
+
+  <p><strong>Amr Elshabrawy</strong> · Front-End Developer · React, Next.js &amp; TypeScript</p>
+
+  <p>
+    <a href="https://amrelshabrawydev.github.io">Website</a> ·
+    <a href="https://www.linkedin.com/in/amr-elshabrawy-dev">LinkedIn</a> ·
+    <a href="https://github.com/AmrElshabrawyDev">GitHub</a> ·
+    <a href="https://mostaql.com/u/Amr_Elshabrawy">Mostaql</a> ·
+    <a href="https://khamsat.com/user/amrelshabrawydev">Khamsat</a> ·
+    <a href="https://wa.me/201202546653">WhatsApp</a> ·
+    <a href="mailto:amrelshabrawy.dev@gmail.com">Email</a>
+  </p>
+
+  <p>Need a fast, SEO-ready website or web app in Arabic &amp; English? <a href="https://amrelshabrawydev.github.io/contact">Let's talk</a>.</p>
+</div>
