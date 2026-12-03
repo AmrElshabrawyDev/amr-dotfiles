@@ -5,7 +5,7 @@
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 #
 # Layout (both prompts):
-#   ❯ [ OS user ] ❯ [ path ] ❯ [ git ] ❯ ─────── ❮ [ python ] [ node ] ❮ [ ⏰ time ] ❮
+#   ❯ [ OS user shell ] ❯ [ path ] ❯ [ git ] ❯ ─────── ❮ [ python ] [ node ] ❮ [ ⏰ time ] ❮
 #   ❯
 #
 # The ❯ / ❮ chevrons turn green after a command succeeds and red after it fails.
@@ -23,7 +23,7 @@ palette = "amr"
 
 format = """
 $character\
-[\ue0b0](fg:night inverted)$os[\ue0b0](fg:night bg:night)$username[\ue0b0](fg:night)\
+[\ue0b0](fg:night inverted)$os[\ue0b0](fg:night bg:night)$username[\ue0b0](fg:night bg:night)$shell[\ue0b0](fg:night)\
 $character\
 [\ue0b0](fg:sky inverted)$directory[\ue0b0](fg:sky)\
 $character\
@@ -93,7 +93,17 @@ CentOS = "\uf304"
 show_always = true
 style_user = "bg:night fg:lime"
 style_root = "bg:night fg:lime"
-format = "[$user ]($style)"
+format = "[$user]($style)"
+
+# Which shell this is, next to the user name: AMR zsh, AMR bash (pwsh in
+# PowerShell, from oh-my-posh). The hidden arrow before it is the space.
+[shell]
+disabled = false
+style = "bg:night fg:white"
+format = "[$indicator ]($style)"
+zsh_indicator = "zsh"
+bash_indicator = "bash"
+powershell_indicator = "pwsh"
 
 # ──────────────────────────────
 # 📁 PATH: 🏰 › folder › current  (like oh-my-posh "agnoster_short")

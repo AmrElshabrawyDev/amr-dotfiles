@@ -50,8 +50,16 @@
           "foreground": "p:lime",
           "powerline_symbol": "\ue0b0",
           "style": "powerline",
-          "template": "{{.UserName}} ",
+          "template": "{{.UserName}}",
           "type": "session"
+        },
+        {
+          "background": "p:night",
+          "foreground": "p:white",
+          "powerline_symbol": "\ue0b0",
+          "style": "powerline",
+          "template": "{{ .Name }} ",
+          "type": "shell"
         },
         {
           "background": "transparent",

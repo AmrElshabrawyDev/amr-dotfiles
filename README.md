@@ -31,6 +31,7 @@ compared color by color. See [docs/speed.md](docs/speed.md).
 ## Features
 
 - **Same prompt everywhere**: zsh and bash (starship) and PowerShell (oh-my-posh) show the same segments, shapes and colors.
+- **Know which shell you are in**: the prompt shows `zsh`, `bash` or `pwsh` next to your user name.
 - **Red or green at a glance**: the arrows between segments turn red when the last command failed.
 - **Fast on Windows**: cached init scripts; no `git version`, `dircolors` or extra starship runs on every tab.
 - **Works with AI agents in VS Code, Cursor and Antigravity**: zsh loads the editor's shell integration, so agents see when a command ends.
