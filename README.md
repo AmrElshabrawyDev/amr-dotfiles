@@ -278,13 +278,13 @@ MIT © 2026 Amr Elshabrawy
   <p><strong>Amr Elshabrawy</strong> · Front-End Developer · React, Next.js &amp; TypeScript</p>
 
   <p>
-    <a href="https://amrelshabrawydev.github.io">Website</a> ·
-    <a href="https://www.linkedin.com/in/amr-elshabrawy-dev">LinkedIn</a> ·
-    <a href="https://github.com/AmrElshabrawyDev">GitHub</a> ·
-    <a href="https://mostaql.com/u/Amr_Elshabrawy">Mostaql</a> ·
-    <a href="https://khamsat.com/user/amrelshabrawydev">Khamsat</a> ·
-    <a href="https://wa.me/201202546653">WhatsApp</a> ·
-    <a href="mailto:amrelshabrawy.dev@gmail.com">Email</a>
+    <a href="https://amrelshabrawydev.github.io"><img src="https://img.shields.io/badge/Website-003543?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRDJGRjVFIiBzdHJva2Utd2lkdGg9IjIiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkuNSIvPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjEyIiByeD0iNCIgcnk9IjkuNSIvPjxwYXRoIGQ9Ik0yLjUgMTJoMTlNNCA3aDE2TTQgMTdoMTYiLz48L2c%2BPC9zdmc%2B" alt="Website"></a>
+    <a href="https://www.linkedin.com/in/amr-elshabrawy-dev"><img src="https://img.shields.io/badge/LinkedIn-003543?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGcgZmlsbD0iIzAwODdEOCI%2BPGNpcmNsZSBjeD0iNSIgY3k9IjUiIHI9IjIuNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSI0IiBoZWlnaHQ9IjEyIi8%2BPHBhdGggZD0iTTkgOWgzLjh2MS43QzEzLjUgOS42IDE1IDkgMTYuNSA5IDE5LjYgOSAyMSAxMSAyMSAxNC4zVjIxaC00di02LjJjMC0xLjYtLjYtMi41LTEuOS0yLjUtMS40IDAtMi4xIDEtMi4xIDIuNVYyMUg5eiIvPjwvZz48L3N2Zz4%3D" alt="LinkedIn"></a>
+    <a href="https://github.com/AmrElshabrawyDev"><img src="https://img.shields.io/badge/GitHub-003543?style=for-the-badge&amp;logo=github&amp;logoColor=FFFFFF" alt="GitHub"></a>
+    <a href="https://mostaql.com/u/Amr_Elshabrawy"><img src="https://img.shields.io/badge/Mostaql-003543?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGcgZmlsbD0iIzIwQjJBQSI%2BPHBhdGggZD0iTTkgM2g2YTIgMiAwIDAgMSAyIDJ2MmgtMlY1SDl2Mkg3VjVhMiAyIDAgMCAxIDItMnoiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMjAiIGhlaWdodD0iMTMiIHJ4PSIyIi8%2BPC9nPjwvc3ZnPg%3D%3D" alt="Mostaql"></a>
+    <a href="https://khamsat.com/user/amrelshabrawydev"><img src="https://img.shields.io/badge/Khamsat-003543?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGcgZmlsbD0iI0ZGQTA3QSI%2BPHBhdGggZD0iTTkgM2g2YTIgMiAwIDAgMSAyIDJ2MmgtMlY1SDl2Mkg3VjVhMiAyIDAgMCAxIDItMnoiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMjAiIGhlaWdodD0iMTMiIHJ4PSIyIi8%2BPC9nPjwvc3ZnPg%3D%3D" alt="Khamsat"></a>
+    <a href="https://wa.me/201202546653"><img src="https://img.shields.io/badge/WhatsApp-003543?style=for-the-badge&amp;logo=whatsapp&amp;logoColor=33DD2D" alt="WhatsApp"></a>
+    <a href="mailto:amrelshabrawy.dev@gmail.com"><img src="https://img.shields.io/badge/Email-003543?style=for-the-badge&amp;logo=gmail&amp;logoColor=F1184C" alt="Email"></a>
   </p>
 
   <p>Need a fast, SEO-ready website or web app in Arabic &amp; English? <a href="https://amrelshabrawydev.github.io/contact">Let's talk</a>.</p>
