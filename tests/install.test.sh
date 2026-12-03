@@ -26,6 +26,7 @@ export HOME=$work/home
 mkdir -p "$HOME"
 printf 'OLD-ZSHRC\n' > "$HOME/.zshrc"
 printf 'OLD-BASHRC\n' > "$HOME/.bashrc"
+printf '# OLD-ZSHENV\n' > "$HOME/.zshenv"
 if [[ -n ${OMZ_SOURCE:-} ]]; then cp -r "$OMZ_SOURCE" "$HOME/.oh-my-zsh"; fi
 if [[ -n ${P10K_SOURCE:-} ]]; then
   mkdir -p "$HOME/.oh-my-zsh/custom/themes" && cp -r "$P10K_SOURCE" "$HOME/.oh-my-zsh/custom/themes/powerlevel10k"
@@ -54,6 +55,9 @@ backups=("$HOME"/.config/amr-dotfiles-backup/*/)
 check "one backup folder" test ${#backups[@]} -eq 1
 check "backup keeps the old ~/.zshrc" contains "${backups[0]}.zshrc" "OLD-ZSHRC"
 check "backup keeps the old ~/.bashrc" contains "${backups[0]}.bashrc" "OLD-BASHRC"
+check "~/.zshenv skips Ubuntu's second compinit" contains "$HOME/.zshenv" "skip_global_compinit=1"
+check "~/.zshenv keeps what was in it" contains "$HOME/.zshenv" "OLD-ZSHENV"
+check "backup keeps the old ~/.zshenv" contains "${backups[0]}.zshenv" "OLD-ZSHENV"
 check "Oh My Zsh is there" test -f "$HOME/.oh-my-zsh/oh-my-zsh.sh"
 check "Powerlevel10k is there" test -f "$HOME/.oh-my-zsh/custom/themes/powerlevel10k/powerlevel10k.zsh-theme"
 
@@ -92,6 +96,7 @@ sleep 1 # a new backup would get a new folder name
 install --zsh
 backups=("$HOME"/.config/amr-dotfiles-backup/*/)
 check "no second backup of our own loaders" test ${#backups[@]} -eq 1
+check "~/.zshenv gets the line once" test "$(grep -c '^skip_global_compinit=1' "$HOME/.zshenv")" -eq 1
 
 echo "install --bash"
 install --bash
@@ -101,6 +106,7 @@ echo "restore"
 install --restore
 check "~/.zshrc is back" contains "$HOME/.zshrc" "OLD-ZSHRC"
 check "~/.bashrc is back" contains "$HOME/.bashrc" "OLD-BASHRC"
+check "~/.zshenv is back" lacks "$HOME/.zshenv" "skip_global_compinit"
 check "loader is gone from ~/.zshrc" lacks "$HOME/.zshrc" "amr-dotfiles loader"
 
 printf '\n%d passed, %d failed\n' "$passed" "$failed"

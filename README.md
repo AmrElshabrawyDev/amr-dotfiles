@@ -201,7 +201,7 @@ docs/                  # zsh on Windows, speed, screenshots
 
 - **Themes** (Vitest, 53 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt and fastfetch text reads at 4.5:1 or more, the status arrows reach 3:1 against the terminal, fastfetch shows no computer name, IP address or Wi-Fi, and its Windows config differs only in the logo.
 - **Git segment** (`tests/p10k.test.zsh`, 13 checks): the Powerlevel10k git color and text for each repo state, in oh-my-posh's order.
-- **Installer** (29 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, `fastfetch` reads the repo config (the Windows one in Git Bash), `amr-` and Tab lists only commands, and restore brings everything back.
+- **Installer** (34 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt (also on Ubuntu, which sets up completion a second time unless `~/.zshenv` says `skip_global_compinit=1`; the installer adds that line), bash too, a cached zsh start runs no programs, `fastfetch` reads the repo config (the Windows one in Git Bash), `amr-` and Tab lists only commands, and restore brings everything back.
 - **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, `fastfetch` reads the repo config, `ls` uses eza when it is installed, and the startup time is measured.
 - Each check was proved able to fail by breaking the code on purpose first.
 

@@ -11,6 +11,7 @@
 #
 # What it changes, and nothing else:
 #   ~/.zshrc, ~/.bashrc       replaced by small loaders (old ones backed up)
+#   ~/.zshenv                 one line added (--zsh): skip_global_compinit=1
 #   ~/.bash_profile           created only if missing
 #   ~/.oh-my-zsh              cloned if missing (--zsh), with Powerlevel10k in it
 #   Windows Terminal          a color scheme file in its Fragments folder
@@ -158,6 +159,23 @@ if [[ $mode == zsh || $mode == all ]]; then
     run git clone --depth=1 "$P10K_URL" "$p10k_dir"
   fi
   install_loader "$DOTFILES/zsh/zshrc.loader" "$HOME/.zshrc"
+  # Debian and Ubuntu's /etc/zsh/zshrc runs compinit before ~/.zshrc, and Oh My
+  # Zsh runs it again: completion was set up twice per tab. That first run also
+  # checks folder permissions, and with a folder other users can write to, it
+  # asks a question; with no terminal (scripts, CI) zsh stops it with an error.
+  # This line in ~/.zshenv is Ubuntu's own switch to skip it (other systems
+  # ignore it).
+  if ! grep -qs '^skip_global_compinit=1' "$HOME/.zshenv"; then
+    backup "$HOME/.zshenv"
+    step "Adding skip_global_compinit=1 to ~/.zshenv (completion is set up once, by Oh My Zsh)"
+    if [[ $dry_run == 1 ]]; then
+      say "  [dry run] add one line to ~/.zshenv"
+    else
+      if [[ -s $HOME/.zshenv ]]; then printf '\n' >> "$HOME/.zshenv"; fi
+      printf '%s\n' "# amr-dotfiles: Oh My Zsh sets up completion; skip the copy in /etc/zsh/zshrc" \
+        "skip_global_compinit=1" >> "$HOME/.zshenv"
+    fi
+  fi
   # The startup cache is rebuilt from the new files on the next tab
   run rm -f "$HOME"/.cache/zsh/*.zsh
 fi
