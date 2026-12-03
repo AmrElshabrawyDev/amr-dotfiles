@@ -43,7 +43,7 @@ programs**. The prompts were rendered and compared color by color. See
 - **Red or green at a glance**: the arrows between segments turn red when the last command failed.
 - **Fast on Windows**: cached init scripts; no `git version`, `dircolors` or extra starship runs on every tab.
 - **Works with AI agents in VS Code, Cursor and Antigravity**: zsh loads the editor's shell integration, so agents see when a command ends.
-- **Same shortcuts in every shell**: `gst`, `gco`, `gp`, `ni`, `pnd`... mean the same in zsh, bash and PowerShell.
+- **Same shortcuts in every shell**: `gst`, `gco`, `gp`, `ni`, `pnd`... mean the same in zsh, bash and PowerShell, and with eza installed, `ls` lists files with icons the same way in all three.
 - **Safe to try**: the installer backs up every file it replaces, has `--dry-run`, and `--restore` puts everything back.
 - **`amr-doctor`**: one command checks the whole setup and says what to fix.
 - **System info in the same colors**: `fastfetch` shows your OS logo, CPU, GPU, memory and disk in the palette's colors. It runs only when you type it, and shows no computer name or IP address, so a screenshot is safe to share.
@@ -202,7 +202,7 @@ docs/                  # zsh on Windows, speed, screenshots
 - **Themes** (Vitest, 42 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt and fastfetch text reads at 4.5:1 or more, the status arrows reach 3:1 against the terminal, and fastfetch shows no computer name, IP address or Wi-Fi.
 - **Git segment** (`tests/p10k.test.zsh`, 13 checks): the Powerlevel10k git color and text for each repo state, in oh-my-posh's order.
 - **Installer** (27 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, `fastfetch` reads the repo config, `amr-` and Tab lists only commands, and restore brings everything back.
-- **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, `fastfetch` reads the repo config, and the startup time is measured.
+- **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, `fastfetch` reads the repo config, `ls` uses eza when it is installed, and the startup time is measured.
 - Each check was proved able to fail by breaking the code on purpose first.
 
 ```bash

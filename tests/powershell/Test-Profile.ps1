@@ -118,6 +118,8 @@ Remove-Item -Recurse -Force `$fakeDir
     zCache      = Test-Path (Join-Path `$HOME '.cache\pwsh\zoxide.ps1')
     ompFound    = [bool](Get-Command oh-my-posh -ErrorAction SilentlyContinue)
     fastfetch   = `$fastfetchArgs
+    ezaFound    = [bool](Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)
+    lsKind      = "`$((Get-Command ls).CommandType)"
 } | ConvertTo-Json -Compress -Depth 4
 "@
 
@@ -128,6 +130,8 @@ Remove-Item -Recurse -Force `$fakeDir
     }
     Add-Result 'gc "message" commits with one message' ($r.gcMessage -eq '[commit][-m][fix the header]') $r.gcMessage
     Add-Result 'fastfetch uses the repo config' ($r.fastfetch -like '--config *fastfetch\config.jsonc* --pipe') $r.fastfetch
+    if ($r.ezaFound) { Add-Result 'ls lists with eza, like zsh and bash' ($r.lsKind -eq 'Function') "found: $($r.lsKind)" }
+    else { Add-Result 'ls stays Get-ChildItem without eza' ($r.lsKind -eq 'Alias') "found: $($r.lsKind)" }
     Add-Result 'gc alone opens the editor' ($r.gcEmpty -eq '[commit][--verbose]') $r.gcEmpty
     Add-Result 'ga alone adds everything' ($r.gaEmpty -eq '[add][.]') $r.gaEmpty
     Add-Result 'gst is git status (like zsh)' ($r.gstOut -eq '[status]') $r.gstOut

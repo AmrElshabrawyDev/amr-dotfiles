@@ -112,6 +112,27 @@ function prev { Set-Location - }
 function home { Set-Location ~ }
 
 # =============================
+# Listing with icons (eza), the same as zsh and bash
+# =============================
+# shell/aliases.sh has the same names and options. Only when eza is installed:
+# without it, ls stays PowerShell's Get-ChildItem. Finding eza on PATH starts
+# no program.
+if (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue) {
+    $env:EZA_CONFIG_DIR = Join-Path $HOME '.config\eza'
+    # ls is a built-in alias (Get-ChildItem), and aliases win over functions
+    Remove-Item -Path Alias:ls -Force -ErrorAction SilentlyContinue
+    function ls  { eza --icons --group-directories-first @args }   # directories first
+    function ll  { eza -alh --icons --git @args }                  # details with git status
+    function la  { eza -a --icons --tree @args }                   # everything, as a tree
+    function l   { eza -1 --icons @args }                          # one per line
+    function lt  { eza --tree --icons @args }                      # tree view
+    function lf  { eza --only-files --icons @args }                # files only
+    function lr  { eza -R --icons @args }                          # recursive
+    function lm  { eza -l --sort=modified --icons @args }          # newest last
+    function lz  { eza -l --sort=size --icons @args }              # biggest last
+}
+
+# =============================
 # Git (the same names and meanings as Oh My Zsh's git plugin in zsh)
 # =============================
 function gs   { git status -sb @args }                  # short status
