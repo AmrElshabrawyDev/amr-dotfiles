@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# amr-bench: how fast zsh opens a tab and draws the prompt, with Powerlevel10k
+# and with starship. It only measures; it changes nothing.
+#
+# Run it inside a git folder with a package.json (this repo is one), in a real
+# terminal tab:  amr-bench [runs]   (default 7; each number is the median)
+#
+#   prompt shown   from starting zsh until the prompt is on screen. With
+#                  Powerlevel10k that is the instant prompt: the total minus
+#                  the part of ~/.zshrc that runs after it is drawn.
+#   fully loaded   from starting zsh until ~/.zshrc has finished.
+#   each Enter     building one prompt, as after pressing Enter (10 in a row).
+#                  Powerlevel10k does not wait for git there: gitstatus fills
+#                  the git segment in when it is ready.
+
+set -uo pipefail
+runs=${1:-7}
+now() { local t=${EPOCHREALTIME/,/.}; echo "${t/./}"; }   # microseconds
+median() { sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }'; }
+
+prompt_code='
+zmodload zsh/datetime
+_amr_bench_once() { local f; for f in $precmd_functions; do $f; done; print -rP -- "$PROMPT" > /dev/null }
+_amr_bench_once   # the first prompt sets things up: not counted
+typeset -F s=$EPOCHREALTIME
+repeat 10 _amr_bench_once
+print -r -- $(( int((EPOCHREALTIME - s) * 100) ))'
+
+declare -A shown loaded enter
+engines=(p10k starship)
+for engine in "${engines[@]}"; do
+  printf 'Measuring %s ' "$engine" >&2
+  AMR_ZSH_PROMPT=$engine zsh -i -c exit >/dev/null 2>&1 </dev/null   # warm the caches
+  timing=$(mktemp)
+  s_list=() l_list=() e_list=()
+  for ((i = 1; i <= runs; i++)); do
+    : > "$timing"
+    start=$(now)
+    AMR_TIMING=$timing AMR_ZSH_PROMPT=$engine zsh -i -c exit >/dev/null 2>&1 </dev/null
+    total=$((($(now) - start) / 1000))
+    read -r t0 t1 t2 < "$timing" || { echo "no timing from ~/.zshrc: is it the amr-dotfiles loader?" >&2; exit 1; }
+    after=$(awk -v a="$t1" -v b="$t2" 'BEGIN { printf "%d", (b - a) * 1000 }')
+    if [[ $engine == p10k ]]; then s_list+=($((total - after))); else s_list+=("$total"); fi
+    l_list+=("$total")
+    e_list+=("$(AMR_ZSH_PROMPT=$engine zsh -i -c "$prompt_code" 2>/dev/null </dev/null | tail -n 1)")
+    printf '.' >&2
+  done
+  rm -f "$timing"
+  shown[$engine]=$(printf '%s\n' "${s_list[@]}" | median)
+  loaded[$engine]=$(printf '%s\n' "${l_list[@]}" | median)
+  enter[$engine]=$(printf '%s\n' "${e_list[@]}" | median)
+  echo >&2
+done
+
+echo
+echo "In $(pwd) (median of $runs):"
+echo
+printf '| %-14s | %13s | %8s |\n' "" "Powerlevel10k" "starship"
+printf '|%s|%s|%s|\n' "----------------" "---------------" "----------"
+printf '| %-14s | %10s ms | %5s ms |\n' "prompt shown" "${shown[p10k]}" "${shown[starship]}"
+printf '| %-14s | %10s ms | %5s ms |\n' "fully loaded" "${loaded[p10k]}" "${loaded[starship]}"
+printf '| %-14s | %10s ms | %5s ms |\n' "each Enter" "${enter[p10k]}" "${enter[starship]}"

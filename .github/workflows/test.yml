@@ -34,8 +34,8 @@ jobs:
 
       - name: Shell syntax
         run: |
-          for f in zsh/zshrc zsh/p10k.zsh zsh/conf.d/*.zsh; do zsh -n "$f"; done
-          for f in install.sh bash/bashrc bash/bashrc.loader shell/*.sh bin/amr-doctor tests/install.test.sh; do bash -n "$f"; done
+          for f in zsh/zshrc zsh/zshrc.loader zsh/p10k.zsh zsh/conf.d/*.zsh; do zsh -n "$f"; done
+          for f in install.sh bash/bashrc bash/bashrc.loader shell/*.sh bin/amr-doctor bin/amr-bench tests/install.test.sh; do bash -n "$f"; done
 
       - name: Powerlevel10k git segment
         run: zsh tests/p10k.test.zsh

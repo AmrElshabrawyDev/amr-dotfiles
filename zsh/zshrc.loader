@@ -1,0 +1,12 @@
+# amr-dotfiles loader, installed as ~/.zshrc.
+# Everything lives in the repo (zsh/zshrc), so `git pull` updates zsh with no
+# reinstall. Your own settings go in ~/.zshrc.local: this file is replaced
+# when you reinstall.
+
+export AMR_DOTFILES="${AMR_DOTFILES:-$HOME/.config/amr-dotfiles}"
+
+if [[ -r $AMR_DOTFILES/zsh/zshrc ]]; then
+  source "$AMR_DOTFILES/zsh/zshrc"
+else
+  print -r -- "amr-dotfiles: $AMR_DOTFILES/zsh/zshrc not found. Set AMR_DOTFILES to the folder you cloned."
+fi

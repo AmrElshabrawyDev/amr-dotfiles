@@ -157,7 +157,7 @@ if [[ $mode == zsh || $mode == all ]]; then
     step "Cloning Powerlevel10k from $P10K_URL (the zsh prompt)"
     run git clone --depth=1 "$P10K_URL" "$p10k_dir"
   fi
-  install_loader "$DOTFILES/zsh/zshrc" "$HOME/.zshrc"
+  install_loader "$DOTFILES/zsh/zshrc.loader" "$HOME/.zshrc"
   # The startup cache is rebuilt from the new files on the next tab
   run rm -f "$HOME"/.cache/zsh/*.zsh
 fi

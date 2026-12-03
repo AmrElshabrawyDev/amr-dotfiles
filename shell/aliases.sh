@@ -60,10 +60,15 @@ alias h='history'
 alias df='df -h'
 alias du='du -h'
 
-# Safety: ask before deleting or overwriting (answer y to go on)
-alias rm='rm -i'
+# Safety. rm deletes for good (no Recycle Bin), so -I asks once, and only for
+# a big delete: more than 3 files, or a folder (-r). Type y to go on; Enter
+# alone means no. One to three files go without a question.
+alias rm='rm -I'
+# cp and mv ask only before overwriting a file that exists (y to go on)
 alias cp='cp -i'
 alias mv='mv -i'
 
 # Check the whole setup and see what to fix
 alias amr-doctor='bash "$AMR_DOTFILES/bin/amr-doctor"'
+# Measure how fast zsh opens and draws the prompt (Powerlevel10k vs starship)
+alias amr-bench='bash "$AMR_DOTFILES/bin/amr-bench"'

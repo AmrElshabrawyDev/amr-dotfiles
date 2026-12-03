@@ -1,12 +1,17 @@
 # ====================================
 # amr-dotfiles: zsh (Oh My Zsh + Powerlevel10k or starship), tuned for Git Bash on Windows
 # ====================================
-# amr-dotfiles loader, installed as ~/.zshrc. The settings live in small files under conf.d/:
+# Loaded by ~/.zshrc (zsh/zshrc.loader). The settings live in small files under conf.d/:
 #   0*-*.zsh load BEFORE Oh My Zsh (caches that make it start faster)
 #   [1-9]*-*.zsh load AFTER it (tools, aliases, functions, integrations)
 # Personal settings go in ~/.zshrc.local, which this repo never touches.
 
-export AMR_DOTFILES="${AMR_DOTFILES:-$HOME/.config/amr-dotfiles}"
+# bin/amr-bench sets AMR_TIMING to a file: the clock is read here, after the
+# instant prompt, and at the end. Unset, this costs two quick tests.
+if [[ -n $AMR_TIMING ]]; then zmodload zsh/datetime; typeset -gF _amr_t0=$EPOCHREALTIME; fi
+
+# Set by ~/.zshrc; otherwise the repo this file is in
+export AMR_DOTFILES="${AMR_DOTFILES:-${${(%):-%x}:A:h:h}}"
 export ZSH="$HOME/.oh-my-zsh"
 
 # The prompt: Powerlevel10k (p10k, the default) or starship, the one bash uses.
@@ -20,6 +25,7 @@ export ZSH="$HOME/.oh-my-zsh"
 if [[ $AMR_ZSH_PROMPT == p10k && -r ${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh ]]; then
   source ${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh
 fi
+if [[ -n $AMR_TIMING ]]; then typeset -gF _amr_t1=$EPOCHREALTIME; fi
 
 # Oh My Zsh loads Powerlevel10k as its theme; starship needs none
 if [[ $AMR_ZSH_PROMPT == p10k ]]; then
@@ -60,3 +66,4 @@ if [[ $AMR_ZSH_PROMPT == p10k ]]; then source "$AMR_DOTFILES/zsh/p10k.zsh"; fi
 # An `if`, not `&&`: a missing file must not leave $? at 1, or the first
 # prompt would show the red "last command failed" chevrons.
 if [[ -r ~/.zshrc.local ]]; then source ~/.zshrc.local; fi
+if [[ -n $AMR_TIMING ]]; then print -r -- "$_amr_t0 $_amr_t1 $EPOCHREALTIME" >> $AMR_TIMING; fi

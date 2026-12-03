@@ -78,11 +78,13 @@ esac
 # A segment on the left: notch, text on its color, arrow. A segment on the
 # right is the mirror image: arrow, text, notch. %S draws the notch reversed:
 # the arrow in the terminal's own background, cut into the segment color.
+# The result goes in $REPLY, not printed: catching printed text with $(...)
+# starts a subshell, and on Windows each one costs milliseconds per prompt.
 function _amr_left_shape() {  # bg text
-  print -rn -- "%F{${amr_color[$1]}}%S$amr_right%s%K{${amr_color[$1]}}$2%k%F{${amr_color[$1]}}$amr_right%f"
+  REPLY="%F{${amr_color[$1]}}%S$amr_right%s%K{${amr_color[$1]}}$2%k%F{${amr_color[$1]}}$amr_right%f"
 }
 function _amr_right_shape() {  # bg text
-  print -rn -- "%F{${amr_color[$1]}}$amr_left%K{${amr_color[$1]}}$2%k%F{${amr_color[$1]}}%S$amr_left%s%f"
+  REPLY="%F{${amr_color[$1]}}$amr_left%K{${amr_color[$1]}}$2%k%F{${amr_color[$1]}}%S$amr_left%s%f"
 }
 
 # ──────────────────────────────
@@ -108,7 +110,8 @@ function prompt_amr_chevron_left() {
 # arrows drawn in the segment's own color are invisible: they are the spaces.
 function prompt_amr_user() {
   local n=${amr_color[night]} hidden="%F{${amr_color[night]}}$amr_right"
-  p10k segment -t "$(_amr_left_shape night "%F{${amr_color[white]}} $amr_os_icon$hidden%F{${amr_color[lime]}}%n$hidden%F{${amr_color[white]}}zsh ")"
+  _amr_left_shape night "%F{${amr_color[white]}} $amr_os_icon$hidden%F{${amr_color[lime]}}%n$hidden%F{${amr_color[white]}}zsh "
+  p10k segment -t "$REPLY"
 }
 
 # The path, shortened like oh-my-posh's "agnoster_short": 🏰 › folder › current
@@ -130,7 +133,8 @@ function prompt_amr_dir() {
     text=${parts[1]:-/}
   fi
   # %% keeps a % in a folder name from being read as a prompt escape
-  p10k segment -t "$(_amr_left_shape sky "%F{${amr_color[black]}} ${text//\%/%%}")"
+  _amr_left_shape sky "%F{${amr_color[black]}} ${text//\%/%%}"
+  p10k segment -t "$REPLY"
 }
 
 # git: the color follows the repo state, in oh-my-posh's order: changes, then
@@ -143,7 +147,8 @@ function amr_git_formatter() {
   local bg=lime
   if [[ -z $VCS_STATUS_RESULT ]]; then
     (( $1 )) && bg=git_changed
-    amr_git_format=$(_amr_left_shape $bg "%F{${amr_color[ink]}} ${P9K_CONTENT} ")
+    _amr_left_shape $bg "%F{${amr_color[ink]}} ${P9K_CONTENT} "
+    amr_git_format=$REPLY
     return
   fi
   local changes=$(( VCS_STATUS_NUM_STAGED + VCS_STATUS_NUM_UNSTAGED + VCS_STATUS_NUM_UNTRACKED + VCS_STATUS_NUM_CONFLICTED ))
@@ -168,30 +173,35 @@ function amr_git_formatter() {
   (( $#staged && $#working )) && text+=" |"
   (( $#working )) && text+=" $amr_working${(j::)working}"
   (( VCS_STATUS_STASHES )) && text+=" $amr_stash $VCS_STATUS_STASHES"
-  amr_git_format=$(_amr_left_shape $bg "%F{${amr_color[ink]}}$text ")
+  _amr_left_shape $bg "%F{${amr_color[ink]}}$text "
+  amr_git_format=$REPLY
 }
 functions -M amr_git_formatter 2>/dev/null
 
 function prompt_amr_python() {
   [[ -n $VIRTUAL_ENV ]] || return
-  p10k segment -t "$(_amr_right_shape sky "%F{${amr_color[black]}} $amr_python ${VIRTUAL_ENV:t} ")"
+  _amr_right_shape sky "%F{${amr_color[black]}} $amr_python ${VIRTUAL_ENV:t} "
+  p10k segment -t "$REPLY"
 }
 
 # The package manager icon in front of the Node.js version (AMR_NODE_PM, set
 # in 40-tools.zsh), then the version from Powerlevel10k's node_version segment
 function amr_node_text() {
-  typeset -g amr_node_format=$(_amr_right_shape lime "%F{${amr_color[ink]}} ${AMR_NODE_PM}${P9K_CONTENT#v} $amr_node ")
+  _amr_right_shape lime "%F{${amr_color[ink]}} ${AMR_NODE_PM}${P9K_CONTENT#v} $amr_node "
+  typeset -g amr_node_format=$REPLY
 }
 functions -M amr_node_text 2>/dev/null
 
 function prompt_amr_time() {
-  p10k segment -t "$(_amr_right_shape night "%F{${amr_color[white]}} $amr_clock %D{%H:%M} ")"
+  _amr_right_shape night "%F{${amr_color[white]}} $amr_clock %D{%H:%M} "
+  p10k segment -t "$REPLY"
 }
 
 # Second line: a red 🔒 when running as root or administrator
 function prompt_amr_root() {
   (( UID == 0 )) || [[ -n $_amr_is_admin ]] || return
-  p10k segment -t "$(_amr_left_shape error "%F{${amr_color[ink]}} $amr_lock ")"
+  _amr_left_shape error "%F{${amr_color[ink]}} $amr_lock "
+  p10k segment -t "$REPLY"
 }
 
 # ──────────────────────────────

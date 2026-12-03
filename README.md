@@ -140,6 +140,7 @@ The installer never edits these, and git ignores them:
 | Command | What it does |
 | --- | --- |
 | `amr-doctor` | Checks the setup: files, tools, line endings, icons, start time |
+| `amr-bench` | Measures, inside a git folder: how soon the prompt shows in a new tab, when zsh has fully loaded, and each Enter, for Powerlevel10k and starship |
 | `zconfig zsh\|local\|starship\|colors\|git` | Opens a config file in your editor |
 | `zsh-cache-clear` / `bash-cache-clear` / `Clear-AmrCache` | Rebuilds the startup cache on the next tab |
 | `zsh-restore` | Puts zsh back into Git after `scoop update git` |
@@ -163,7 +164,8 @@ The installer never edits these, and git ignores them:
 ## Project structure
 
 ```text
-zsh/zshrc              # loader, installed as ~/.zshrc
+zsh/zshrc.loader       # installed as ~/.zshrc: reads zsh/zshrc from the repo
+zsh/zshrc              # the zsh setup
 zsh/p10k.zsh           # the Powerlevel10k prompt
 zsh/conf.d/            # 0*.zsh before Oh My Zsh (caches), [1-9]*.zsh after
 bash/                  # bashrc (setup), bashrc.loader (~/.bashrc), bash_profile

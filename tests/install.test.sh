@@ -45,6 +45,7 @@ install --zsh
 check "exit status 0" test $? -eq 0
 check "~/.zshrc is the loader" contains "$HOME/.zshrc" "amr-dotfiles loader"
 check "~/.zshrc points at this repo" contains "$HOME/.zshrc" "AMR_DOTFILES:-$repo}"
+check "~/.zshrc reads the setup from the repo (git pull updates it)" lacks "$HOME/.zshrc" "conf.d"
 check "~/.bashrc hands over to zsh" contains "$HOME/.bashrc" ': "${AMR_START_ZSH:=1}"'
 check "~/.bash_profile created" test -f "$HOME/.bash_profile"
 backups=("$HOME"/.config/amr-dotfiles-backup/*/)
