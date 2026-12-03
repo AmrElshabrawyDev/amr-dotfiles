@@ -6,10 +6,10 @@ Bash start it. No WSL and no virtual machine.
 
 ## 1. Find Git's folder
 
-| How you installed Git | Git's folder |
-|---|---|
-| The installer from git-scm.com | `C:\Program Files\Git` |
-| Scoop (`scoop install git`) | `%USERPROFILE%\scoop\apps\git\current` |
+| How you installed Git          | Git's folder                           |
+| ------------------------------ | -------------------------------------- |
+| The installer from git-scm.com | `C:\Program Files\Git`                 |
+| Scoop (`scoop install git`)    | `%USERPROFILE%\scoop\apps\git\current` |
 
 ## 2. Download zsh
 

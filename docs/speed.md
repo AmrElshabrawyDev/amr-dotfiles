@@ -5,12 +5,12 @@ Opening a zsh tab in Git Bash took **3.09 seconds** on average. It now takes
 key binding still working. Measured with `time zsh -i -c exit` on the same
 Windows laptop, after each step:
 
-| Step | New tab |
-|---|---|
-| Start | 3.09 s |
-| Cache the scripts of starship, zoxide and fzf; skip `compaudit` | 1.30 s |
-| Update Oh My Zsh (it now caches its own `ls` and `diff` checks) | 0.85 s |
-| Stop running `git version` and `dircolors` on every tab | 0.60–0.64 s |
+| Step                                                            | New tab     |
+| --------------------------------------------------------------- | ----------- |
+| Start                                                           | 3.09 s      |
+| Cache the scripts of starship, zoxide and fzf; skip `compaudit` | 1.30 s      |
+| Update Oh My Zsh (it now caches its own `ls` and `diff` checks) | 0.85 s      |
+| Stop running `git version` and `dircolors` on every tab         | 0.60–0.64 s |
 
 ## Why Windows is slow here
 
@@ -66,11 +66,11 @@ Windows, `time (repeat 10 starship prompt >/dev/null)` took 4.729 s: about
 **473 ms each time you press Enter**, at 7% CPU, so starship was mostly
 waiting. `starship timings` showed where:
 
-| Part | Time |
-|---|---|
-| `git_status` | 214 ms |
-| `git_branch` | 147 ms |
-| `nodejs` | 63 ms |
+| Part            | Time            |
+| --------------- | --------------- |
+| `git_status`    | 214 ms          |
+| `git_branch`    | 147 ms          |
+| `nodejs`        | 63 ms           |
 | everything else | under 1 ms each |
 
 Powerlevel10k draws the prompt inside zsh, and its gitstatus helper keeps
@@ -82,11 +82,11 @@ tab, in the background).
 
 `amr-bench`, run in this repo on Windows (median of 7):
 
-| | Powerlevel10k | starship |
-|---|---|---|
-| prompt shown (new tab) | 74 ms | 599 ms |
-| fully loaded | 668 ms | 599 ms |
-| each Enter | 151 ms | 594 ms |
+|                        | Powerlevel10k | starship |
+| ---------------------- | ------------- | -------- |
+| prompt shown (new tab) | 74 ms         | 599 ms   |
+| fully loaded           | 668 ms        | 599 ms   |
+| each Enter             | 151 ms        | 594 ms   |
 
 - **prompt shown**: with Powerlevel10k the instant prompt draws the last
   prompt right away. `amr-bench` estimates it as the total time minus the part
@@ -106,17 +106,17 @@ when the locale is not UTF-8 (`amr-doctor` warns about that).
 
 Measured with `tests/powershell/Test-Profile.ps1` (median of 5 new shells):
 
-| Profile | Load time |
-|---|---|
-| Before | 593 ms |
-| amr-dotfiles | 466 ms |
+| Profile      | Load time |
+| ------------ | --------- |
+| Before       | 593 ms    |
+| amr-dotfiles | 466 ms    |
 
 The zoxide script is cached the same way as in zsh (161 ms → 116 ms). Most of
 what is left is oh-my-posh: 376 ms in all, measured with
 `tests/powershell/Measure-OhMyPosh.ps1` and split in two:
 
-| Part | Time |
-|---|---|
+| Part                                          | Time   |
+| --------------------------------------------- | ------ |
 | Start `oh-my-posh` to print its one-line init | 115 ms |
 | Run that line (oh-my-posh's own saved script) | 261 ms |
 

@@ -1,0 +1,4 @@
+# Written by pnpm build in their own exact format (pnpm check compares them)
+oh-my-posh/*.json
+windows-terminal/*.json
+pnpm-lock.yaml

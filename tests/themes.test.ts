@@ -7,6 +7,11 @@ import { contrast } from "../scripts/contrast.ts";
 
 const { prompt, terminal } = readPalette();
 
+/** The first capture group of every match of `pattern` in `text`. */
+function captures(text: string, pattern: RegExp): string[] {
+  return [...text.matchAll(pattern)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));
+}
+
 /** A palette color that must exist (fails the test with its name if it does not). */
 function color(colors: Record<string, string>, name: string): string {
   const value = colors[name];
@@ -62,8 +67,23 @@ describe("status chevrons stand out from the terminal (3:1)", () => {
 describe("terminal colors are readable", () => {
   // black is the background itself (as in the VS Code theme); brightBlack is
   // for dim hints, so 3:1.
-  const text = ["red", "green", "yellow", "blue", "purple", "cyan", "white", "brightRed", "brightGreen",
-    "brightYellow", "brightBlue", "brightPurple", "brightCyan", "brightWhite", "foreground"];
+  const text = [
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "purple",
+    "cyan",
+    "white",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightPurple",
+    "brightCyan",
+    "brightWhite",
+    "foreground",
+  ];
   for (const name of text) {
     test(`${name} (4.5:1)`, () => {
       const ratio = contrast(color(terminal, name), color(terminal, "background"));
@@ -76,7 +96,10 @@ describe("terminal colors are readable", () => {
   });
   test("zsh comment and suggestion grays (3:1)", () => {
     // zsh/conf.d/85-colors.zsh: comments fg=244 (#808080), suggestions fg=243 (#767676)
-    for (const [gray, hex] of [[244, "#808080"], [243, "#767676"]] as const) {
+    for (const [gray, hex] of [
+      ["244", "#808080"],
+      ["243", "#767676"],
+    ] as const) {
       const ratio = contrast(hex, color(terminal, "background"));
       expect(ratio, `color ${gray} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
     }
@@ -108,8 +131,8 @@ describe("theme files", () => {
     // The table itself, at the start of a line (the header comment names it too)
     const body = toml.slice(0, toml.indexOf("\n[palettes.amr]\n"));
     expect(body.replace(/^\s*#.*$/gm, "").match(/#[0-9A-Fa-f]{6}\b/g), "colors outside the palette").toBeNull();
-    for (const [, name] of body.matchAll(/\b(?:fg|bg):([a-z_]+)/g)) {
-      expect(prompt, `${name} is not in palette.json`).toHaveProperty(name as string);
+    for (const name of new Set(captures(body, /\b(?:fg|bg):([a-z_]+)/g))) {
+      expect(prompt, `${name} is not in palette.json`).toHaveProperty(name);
     }
   });
 
@@ -118,12 +141,12 @@ describe("theme files", () => {
     const body = zsh.slice(0, zsh.indexOf("# amr-palette-start")) + zsh.slice(zsh.indexOf("# amr-palette-end"));
     expect(body.replace(/^\s*#.*$/gm, "").match(/#[0-9A-Fa-f]{6}\b/g), "colors outside the palette").toBeNull();
     const used = [
-      ...[...body.matchAll(/amr_color\[([a-z_]+)\]/g)].map((m) => m[1]),
-      ...[...body.matchAll(/_amr_(?:left|right)_shape \$?([a-z_]+)/g)].map((m) => m[1]).filter((n) => n !== "bg"),
-      ...[...body.matchAll(/\bbg=([a-z_]+)/g)].map((m) => m[1]),
+      ...captures(body, /amr_color\[([a-z_]+)\]/g),
+      ...captures(body, /_amr_(?:left|right)_shape \$?([a-z_]+)/g).filter((name) => name !== "bg"),
+      ...captures(body, /\bbg=([a-z_]+)/g),
     ];
     for (const name of new Set(used)) {
-      expect(prompt, `${name} is not in palette.json`).toHaveProperty(name as string);
+      expect(prompt, `${name} is not in palette.json`).toHaveProperty(name);
     }
   });
 

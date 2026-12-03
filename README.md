@@ -25,10 +25,10 @@ Powerlevel10k in zsh, starship in bash and oh-my-posh in PowerShell.
 
 **The result**, measured on Windows with `amr-bench` (median of 7):
 
-| | Powerlevel10k (now) | starship (before) |
-|---|---|---|
-| New tab: the prompt shows | **74 ms** | 599 ms |
-| Each Enter in a git repo | **151 ms** | 594 ms |
+|                           | Powerlevel10k (now) | starship (before) |
+| ------------------------- | ------------------- | ----------------- |
+| New tab: the prompt shows | **74 ms**           | 599 ms            |
+| Each Enter in a git repo  | **151 ms**          | 594 ms            |
 
 That is about 8× sooner on a new tab and 4× faster on each Enter. zsh itself
 loads in 0.67 s (it took 3.09 s at the start), and a cached start runs **0
@@ -50,13 +50,13 @@ programs**. The prompts were rendered and compared color by color. See
 
 ## Tech stack
 
-| Area | Tools |
-| --- | --- |
-| Shells | zsh 5.9 + Oh My Zsh, bash 5, PowerShell 7 |
-| Prompts | Powerlevel10k (zsh), starship (bash, and zsh if you choose it), oh-my-posh (PowerShell) |
-| Terminal | Windows Terminal (color scheme as a fragment), Git Bash on Windows |
-| Helpers | fzf, zoxide, eza (all optional) |
-| Build and tests | TypeScript (`strict`, run directly by Node.js), Vitest, pnpm, bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
+| Area            | Tools                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shells          | zsh 5.9 + Oh My Zsh, bash 5, PowerShell 7                                                                                                                           |
+| Prompts         | Powerlevel10k (zsh), starship (bash, and zsh if you choose it), oh-my-posh (PowerShell)                                                                             |
+| Terminal        | Windows Terminal (color scheme as a fragment), Git Bash on Windows                                                                                                  |
+| Helpers         | fzf, zoxide, eza (all optional)                                                                                                                                     |
+| Build and tests | TypeScript (`strict`, run directly by Node.js), ESLint (type-aware), Prettier, Vitest, pnpm, bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
 
 ## Getting started
 
@@ -90,12 +90,12 @@ Preview what will change, then install:
 ./install.sh --zsh
 ```
 
-| Option | What you get |
-| --- | --- |
-| `--zsh` | zsh + Oh My Zsh + Powerlevel10k; Git Bash opens zsh |
-| `--bash` | bash only, with the same prompt and aliases |
-| `--all` | `--zsh`, plus PowerShell when `pwsh` is installed |
-| `--restore` | puts back your files from the last backup |
+| Option      | What you get                                        |
+| ----------- | --------------------------------------------------- |
+| `--zsh`     | zsh + Oh My Zsh + Powerlevel10k; Git Bash opens zsh |
+| `--bash`    | bash only, with the same prompt and aliases         |
+| `--all`     | `--zsh`, plus PowerShell when `pwsh` is installed   |
+| `--restore` | puts back your files from the last backup           |
 
 PowerShell 7 on its own:
 
@@ -126,51 +126,53 @@ irm https://raw.githubusercontent.com/AmrElshabrawyDev/amr-dotfiles/main/install
 
 ### Environment variables
 
-| Name | Used for | Required |
-| --- | --- | --- |
-| `AMR_DOTFILES` | Where the repo is (the installer writes it into the loaders) | No |
-| `AMR_START_ZSH` | `0` keeps a Git Bash tab in bash: `AMR_START_ZSH=0 bash` | No |
-| `AMR_ZSH_PROMPT` | `starship` makes zsh use starship instead of Powerlevel10k (set it in `~/.zshenv`) | No |
-| `AMR_GITSTATUS` | `off` stops Powerlevel10k's gitstatus helper; git's own commands are used, slower (set it in `~/.zshenv`) | No |
-| `STARSHIP_CONFIG` | Set it to use your own starship config instead of the repo's | No |
+| Name              | Used for                                                                                                  | Required |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | -------- |
+| `AMR_DOTFILES`    | Where the repo is (the installer writes it into the loaders)                                              | No       |
+| `AMR_START_ZSH`   | `0` keeps a Git Bash tab in bash: `AMR_START_ZSH=0 bash`                                                  | No       |
+| `AMR_ZSH_PROMPT`  | `starship` makes zsh use starship instead of Powerlevel10k (set it in `~/.zshenv`)                        | No       |
+| `AMR_GITSTATUS`   | `off` stops Powerlevel10k's gitstatus helper; git's own commands are used, slower (set it in `~/.zshenv`) | No       |
+| `STARSHIP_CONFIG` | Set it to use your own starship config instead of the repo's                                              | No       |
 
 ### Your own settings
 
 The installer never edits these, and git ignores them:
 
-| Shell | File | Example |
-| --- | --- | --- |
-| zsh | `~/.zshrc.local` | [zsh/zshrc.local.example](zsh/zshrc.local.example) |
-| bash | `~/.bashrc.local` | |
+| Shell      | File                                   | Example                                                                      |
+| ---------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| zsh        | `~/.zshrc.local`                       | [zsh/zshrc.local.example](zsh/zshrc.local.example)                           |
+| bash       | `~/.bashrc.local`                      |                                                                              |
 | PowerShell | `profile.local.ps1` next to `$PROFILE` | [powershell/profile.local.example.ps1](powershell/profile.local.example.ps1) |
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `amr-doctor` | Checks the setup: files, tools, line endings, icons, start time |
-| `amr-bench` | Measures, inside a git folder: how soon the prompt shows in a new tab, when zsh has fully loaded, and each Enter, for Powerlevel10k and starship |
-| `zconfig zsh\|local\|starship\|colors\|git` | Opens a config file in your editor |
-| `zsh-cache-clear` / `bash-cache-clear` / `Clear-AmrCache` | Rebuilds the startup cache on the next tab |
-| `zsh-restore` | Puts zsh back into Git after `scoop update git` |
-| `pnpm build` | Writes the palette into the Powerlevel10k, starship, oh-my-posh and Windows Terminal files |
-| `pnpm typecheck` | Checks the TypeScript (`tsc --noEmit`) |
-| `pnpm test` | Vitest: contrast, and the theme files match the palette |
-| `pnpm check` | typecheck + build check + tests: run before every commit |
-| `bash tests/install.test.sh` | Installs into a throwaway home and checks everything |
-| `pwsh -File tests/powershell/Test-Profile.ps1` | Checks the PowerShell profile in throwaway shells |
+| Command                                                   | What it does                                                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `amr-doctor`                                              | Checks the setup: files, tools, line endings, icons, start time                                                                                  |
+| `amr-bench`                                               | Measures, inside a git folder: how soon the prompt shows in a new tab, when zsh has fully loaded, and each Enter, for Powerlevel10k and starship |
+| `zconfig zsh\|local\|starship\|colors\|git`               | Opens a config file in your editor                                                                                                               |
+| `zsh-cache-clear` / `bash-cache-clear` / `Clear-AmrCache` | Rebuilds the startup cache on the next tab                                                                                                       |
+| `zsh-restore`                                             | Puts zsh back into Git after `scoop update git`                                                                                                  |
+| `pnpm build`                                              | Writes the palette into the Powerlevel10k, starship, oh-my-posh and Windows Terminal files                                                       |
+| `pnpm lint`                                               | ESLint, with type-aware rules                                                                                                                    |
+| `pnpm format`                                             | Prettier, writes the files                                                                                                                       |
+| `pnpm typecheck`                                          | Checks the TypeScript (`tsc --noEmit`)                                                                                                           |
+| `pnpm test`                                               | Vitest: contrast, and the theme files match the palette                                                                                          |
+| `pnpm check`                                              | lint + format check + typecheck + build check + tests: run before every commit                                                                   |
+| `bash tests/install.test.sh`                              | Installs into a throwaway home and checks everything                                                                                             |
+| `pwsh -File tests/powershell/Test-Profile.ps1`            | Checks the PowerShell profile in throwaway shells                                                                                                |
 
 ### Shortcuts in every shell
 
-| Shortcut | Runs | | Shortcut | Runs |
-| --- | --- | --- | --- | --- |
-| `gst` | `git status` | | `ni` | `npm install` |
-| `gs` | `git status -sb` | | `nrd` | `npm run dev` |
-| `ga` | `git add` | | `pni` | `pnpm install` |
-| `gc` | `git commit` | | `pnd` | `pnpm dev` |
-| `gco` | `git checkout` | | `..` | `cd ..` |
-| `gp` / `gl` | `git push` / `git pull` | | `z name` | jump to a folder you use (zoxide) |
-| `gsta` / `gstp` | `git stash push` / `pop` | | `c` | `code` |
+| Shortcut        | Runs                     |     | Shortcut | Runs                              |
+| --------------- | ------------------------ | --- | -------- | --------------------------------- |
+| `gst`           | `git status`             |     | `ni`     | `npm install`                     |
+| `gs`            | `git status -sb`         |     | `nrd`    | `npm run dev`                     |
+| `ga`            | `git add`                |     | `pni`    | `pnpm install`                    |
+| `gc`            | `git commit`             |     | `pnd`    | `pnpm dev`                        |
+| `gco`           | `git checkout`           |     | `..`     | `cd ..`                           |
+| `gp` / `gl`     | `git push` / `git pull`  |     | `z name` | jump to a folder you use (zoxide) |
+| `gsta` / `gstp` | `git stash push` / `pop` |     | `c`      | `code`                            |
 
 ## Project structure
 
