@@ -6,6 +6,10 @@
   <p>One prompt and one color palette for zsh, bash and PowerShell, tuned to open a new terminal tab on Windows in 0.6 seconds.</p>
 
   <p>
+    <a href="https://github.com/AmrElshabrawyDev/amr-dotfiles/actions/workflows/test.yml"><img src="https://github.com/AmrElshabrawyDev/amr-dotfiles/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests on Ubuntu and Windows"></a>
+  </p>
+
+  <p>
     <a href="https://github.com/AmrElshabrawyDev/rich-black-theme"><strong>The VS Code theme</strong></a> ·
     <a href="docs/speed.md">How it got 5× faster</a> ·
     <a href="#getting-started">Install it</a>
