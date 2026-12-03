@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/screenshots/cover.png" alt="amr-dotfiles: the same prompt in zsh, bash and PowerShell, in Windows Terminal" width="100%">
+  <img src="docs/screenshots/cover.png" alt="amr-dotfiles: the same prompt in zsh, bash and PowerShell, with fastfetch, in Windows Terminal" width="100%">
 
   <h1>amr-dotfiles</h1>
 
