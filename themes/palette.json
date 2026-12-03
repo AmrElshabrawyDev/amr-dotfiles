@@ -1,5 +1,5 @@
 {
-  "$comment": "The one place for colors. Run `node scripts/build-themes.mjs` after a change: it updates starship, oh-my-posh and the Windows Terminal scheme. `node --test tests/` checks contrast.",
+  "$comment": "The one place for colors. Run `pnpm build` after a change: it updates Powerlevel10k, starship, oh-my-posh and the Windows Terminal scheme. `pnpm check` checks contrast.",
   "prompt": {
     "ok": "#33DD2D",
     "error": "#F1184C",

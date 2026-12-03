@@ -23,9 +23,17 @@ starts no programs. The editor's shell integration loads into zsh. One palette
 file feeds three of the most popular prompt engines, built to look the same:
 Powerlevel10k in zsh, starship in bash and oh-my-posh in PowerShell.
 
-**The result:** a new tab opens in **0.60–0.64 s** (5× faster) and a cached
-zsh start runs **0 programs** (it ran several). The prompts were rendered and
-compared color by color. See [docs/speed.md](docs/speed.md).
+**The result**, measured on Windows with `amr-bench` (median of 7):
+
+| | Powerlevel10k (now) | starship (before) |
+|---|---|---|
+| New tab: the prompt shows | **74 ms** | 599 ms |
+| Each Enter in a git repo | **151 ms** | 594 ms |
+
+That is about 8× sooner on a new tab and 4× faster on each Enter. zsh itself
+loads in 0.67 s (it took 3.09 s at the start), and a cached start runs **0
+programs**. The prompts were rendered and compared color by color. See
+[docs/speed.md](docs/speed.md).
 
 ## Features
 
@@ -48,13 +56,14 @@ compared color by color. See [docs/speed.md](docs/speed.md).
 | Prompts | Powerlevel10k (zsh), starship (bash, and zsh if you choose it), oh-my-posh (PowerShell) |
 | Terminal | Windows Terminal (color scheme as a fragment), Git Bash on Windows |
 | Helpers | fzf, zoxide, eza (all optional) |
-| Build and tests | Node.js 22 (`node:test`), bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
+| Build and tests | TypeScript (`strict`, run directly by Node.js), Vitest, pnpm, bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
 
 ## Getting started
 
 ### Requirements
 
 - Git
+- To change the colors or run the theme tests: Node.js 22.18 or newer (it runs TypeScript files as they are) and pnpm
 - A [Nerd Font](https://www.nerdfonts.com/), for example **MesloLGS NF**, set as your terminal font
 - For zsh: zsh itself (on Windows: [zsh in Git Bash](docs/zsh-on-windows.md)). The installer clones Oh My Zsh and [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
 - For bash: [starship](https://starship.rs)
@@ -144,8 +153,10 @@ The installer never edits these, and git ignores them:
 | `zconfig zsh\|local\|starship\|colors\|git` | Opens a config file in your editor |
 | `zsh-cache-clear` / `bash-cache-clear` / `Clear-AmrCache` | Rebuilds the startup cache on the next tab |
 | `zsh-restore` | Puts zsh back into Git after `scoop update git` |
-| `npm run build` | Writes the palette into the starship, oh-my-posh and Windows Terminal files |
-| `npm test` | Checks the theme files match the palette, and contrast |
+| `pnpm build` | Writes the palette into the Powerlevel10k, starship, oh-my-posh and Windows Terminal files |
+| `pnpm typecheck` | Checks the TypeScript (`tsc --noEmit`) |
+| `pnpm test` | Vitest: contrast, and the theme files match the palette |
+| `pnpm check` | typecheck + build check + tests: run before every commit |
 | `bash tests/install.test.sh` | Installs into a throwaway home and checks everything |
 | `pwsh -File tests/powershell/Test-Profile.ps1` | Checks the PowerShell profile in throwaway shells |
 
@@ -175,7 +186,7 @@ starship/starship.toml # the prompt for bash (and zsh, if you choose it)
 oh-my-posh/            # the prompt for PowerShell
 themes/palette.json    # every color, in one place
 windows-terminal/      # the color scheme fragment (generated)
-scripts/               # build-themes.mjs
+scripts/               # build-themes.ts, contrast.ts
 bin/amr-doctor         # the setup check
 tests/                 # theme, installer and PowerShell tests
 docs/                  # zsh on Windows, speed, screenshots
@@ -183,14 +194,14 @@ docs/                  # zsh on Windows, speed, screenshots
 
 ## Testing
 
-- **Themes** (`node:test`, 34 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt text reads at 4.5:1 or more, and the status arrows reach 3:1 against the terminal.
+- **Themes** (Vitest, 35 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt text reads at 4.5:1 or more, and the status arrows reach 3:1 against the terminal.
 - **Git segment** (`tests/p10k.test.zsh`, 13 checks): the Powerlevel10k git color and text for each repo state, in oh-my-posh's order.
 - **Installer** (24 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, and restore brings everything back.
 - **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, and the startup time is measured.
 - Each check was proved able to fail by breaking the code on purpose first.
 
 ```bash
-npm test
+pnpm check
 ```
 
 ```bash

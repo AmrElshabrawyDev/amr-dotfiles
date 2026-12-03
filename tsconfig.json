@@ -1,0 +1,16 @@
+{
+  // Node.js runs the .ts files as they are, so TypeScript only checks them.
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "module": "nodenext",
+    "verbatimModuleSyntax": true,
+    // Only syntax Node.js can strip away (no enums, no namespaces)
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["scripts", "tests"]
+}

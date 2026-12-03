@@ -15,12 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm's version comes from "packageManager" in package.json
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
+          cache: pnpm
 
-      - name: Theme files match the palette, contrast checks
-        run: npm test
+      - run: pnpm install --frozen-lockfile
+
+      - name: Type check, theme files match the palette, contrast tests
+        run: pnpm check
 
       - name: Install zsh and strace
         run: sudo apt-get update && sudo apt-get install -y zsh strace

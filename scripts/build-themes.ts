@@ -2,26 +2,43 @@
 // 🎨 Build every theme file from themes/palette.json
 // ====================================
 // The prompt colors go to Powerlevel10k (amr_color), starship ([palettes.amr])
-// and oh-my-posh ("palette"), so zsh, bash and PowerShell look the same. The terminal colors become a
-// Windows Terminal fragment: a separate file Windows Terminal reads on its own,
-// so your settings.json is never edited.
+// and oh-my-posh ("palette"), so zsh, bash and PowerShell look the same. The
+// terminal colors become a Windows Terminal fragment: a separate file Windows
+// Terminal reads on its own, so your settings.json is never edited.
 //
+// Node.js runs this file as it is (it strips the types), so there is no build step.
 // Usage:
-//   node scripts/build-themes.mjs           write the files
-//   node scripts/build-themes.mjs --check   change nothing; exit 1 if a file is out of date
+//   pnpm build          write the files
+//   pnpm build --check  change nothing; exit 1 if a file is out of date
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const check = process.argv.includes("--check");
+/** Color names to "#RRGGBB" values. Keys starting with "$" are comments. */
+export type Colors = Record<string, string>;
 
-const withoutComments = (object) =>
-  Object.fromEntries(Object.entries(object).filter(([key]) => !key.startsWith("$")));
+export interface Palette {
+  prompt: Colors;
+  terminal: Colors;
+}
+
+/** The files the build reads and writes, by path in the repo. */
+export const THEME_FILES = [
+  "zsh/p10k.zsh",
+  "starship/starship.toml",
+  "oh-my-posh/amr.omp.json",
+  "windows-terminal/amr-rich-github.json",
+] as const;
+
+export type ThemeFile = (typeof THEME_FILES)[number];
+export type ThemeFiles = Record<ThemeFile, string>;
+
+const withoutComments = (colors: Colors): Colors =>
+  Object.fromEntries(Object.entries(colors).filter(([key]) => !key.startsWith("$")));
 
 /** JSON the way the repo stores it: 2 spaces, Nerd Font icons written as \uXXXX. */
-export function toJson(value) {
+export function toJson(value: unknown): string {
   const text = JSON.stringify(value, null, 2).replace(
     /[-]/g,
     (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
@@ -30,7 +47,7 @@ export function toJson(value) {
 }
 
 /** starship.toml with its [palettes.amr] table (the last table in the file) replaced. */
-export function starshipWithPalette(toml, colors) {
+export function starshipWithPalette(toml: string, colors: Colors): string {
   // The table header on its own line (comments may mention the name too)
   const marker = "[palettes.amr]\n";
   const at = toml.indexOf(`\n${marker}`);
@@ -43,14 +60,14 @@ export function starshipWithPalette(toml, colors) {
 }
 
 /** The oh-my-posh theme with its palette replaced, keys in palette.json order. */
-export function ompWithPalette(json, colors) {
-  const theme = JSON.parse(json);
+export function ompWithPalette(json: string, colors: Colors): string {
+  const theme = JSON.parse(json) as Record<string, unknown>;
   theme.palette = { ...colors };
   return toJson(theme);
 }
 
 /** zsh/p10k.zsh with the lines between its palette markers replaced. */
-export function p10kWithPalette(zsh, colors) {
+export function p10kWithPalette(zsh: string, colors: Colors): string {
   const start = "# amr-palette-start\n";
   const end = "# amr-palette-end\n";
   const from = zsh.indexOf(start);
@@ -67,12 +84,14 @@ export function p10kWithPalette(zsh, colors) {
  * Settings > Defaults > Appearance > Color scheme. Only "schemes" is written:
  * a scheme in a fragment must name itself and set all 16 colors.
  */
-export function terminalFragment(terminal) {
+export function terminalFragment(terminal: Colors): string {
   const { name, ...colors } = withoutComments(terminal);
+  if (!name) throw new Error('the terminal palette needs a "name"');
   return toJson({ schemes: [{ name, ...colors }] });
 }
 
-export function buildAll(palette, files) {
+/** Every theme file as it should be, given the palette and the files as they are. */
+export function buildAll(palette: Palette, files: ThemeFiles): ThemeFiles {
   const prompt = withoutComments(palette.prompt);
   return {
     "zsh/p10k.zsh": p10kWithPalette(files["zsh/p10k.zsh"], prompt),
@@ -82,22 +101,29 @@ export function buildAll(palette, files) {
   };
 }
 
-function main() {
-  const read = (path) => {
-    try {
-      return readFileSync(join(root, path), "utf8");
-    } catch {
-      return "";
-    }
-  };
-  const palette = JSON.parse(read("themes/palette.json"));
-  const paths = ["zsh/p10k.zsh", "starship/starship.toml", "oh-my-posh/amr.omp.json", "windows-terminal/amr-rich-github.json"];
-  const current = Object.fromEntries(paths.map((path) => [path, read(path)]));
-  const built = buildAll(palette, current);
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-  const stale = paths.filter((path) => built[path] !== current[path]);
+/** A repo file's text; a missing file reads as empty, so the build creates it. */
+export function readRepoFile(path: string): string {
+  try {
+    return readFileSync(join(root, path), "utf8");
+  } catch {
+    return "";
+  }
+}
+
+export function readPalette(): Palette {
+  return JSON.parse(readRepoFile("themes/palette.json")) as Palette;
+}
+
+function main(): void {
+  const check = process.argv.includes("--check");
+  const current = Object.fromEntries(THEME_FILES.map((path) => [path, readRepoFile(path)])) as ThemeFiles;
+  const built = buildAll(readPalette(), current);
+  const stale = THEME_FILES.filter((path) => built[path] !== current[path]);
+
   if (check) {
-    for (const path of stale) console.error(`❌ ${path} is out of date: run node scripts/build-themes.mjs`);
+    for (const path of stale) console.error(`❌ ${path} is out of date: run pnpm build`);
     if (stale.length === 0) console.log("✅ Theme files match themes/palette.json");
     process.exit(stale.length === 0 ? 0 : 1);
   }

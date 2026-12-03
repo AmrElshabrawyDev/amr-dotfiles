@@ -18,7 +18,7 @@
 # work in any locale, and stay readable in an editor without a Nerd Font.
 
 # ──────────────────────────────
-# Palette (generated from themes/palette.json: run node scripts/build-themes.mjs)
+# Palette (generated from themes/palette.json: run pnpm build)
 # ──────────────────────────────
 # amr-palette-start
 typeset -gA amr_color=(

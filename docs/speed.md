@@ -78,8 +78,25 @@ running in the background with the repo's state ready, so the prompt does not
 wait for git. It reads the Node.js version once and keeps it until `node`
 changes. A cached zsh start with Powerlevel10k still starts **no programs**
 (checked with `strace`; on Windows the gitstatus helper is started once per
-tab, in the background). Its per-prompt time on Windows is the next thing to
-measure.
+tab, in the background).
+
+`amr-bench`, run in this repo on Windows (median of 7):
+
+| | Powerlevel10k | starship |
+|---|---|---|
+| prompt shown (new tab) | 74 ms | 599 ms |
+| fully loaded | 668 ms | 599 ms |
+| each Enter | 151 ms | 594 ms |
+
+- **prompt shown**: with Powerlevel10k the instant prompt draws the last
+  prompt right away. `amr-bench` estimates it as the total time minus the part
+  of `~/.zshrc` that runs after the instant prompt.
+- **fully loaded**: Powerlevel10k adds about 70 ms to loading zsh, but you
+  see the prompt about 0.5 s before that.
+- **each Enter**: building one prompt. Powerlevel10k does not wait for git;
+  starship runs git each time.
+
+It measures time only, not memory or CPU load.
 
 Two programs Powerlevel10k would start on every tab are avoided: `who`, to
 detect SSH (the prompt does not show it), and `locale -a`, which only runs

@@ -12,11 +12,16 @@
 #   each Enter     building one prompt, as after pressing Enter (10 in a row).
 #                  Powerlevel10k does not wait for git there: gitstatus fills
 #                  the git segment in when it is ready.
+#
+# It measures time only: not memory, CPU load, or how fast the computer is in
+# general. Each number is the median of the runs, not the average, so one slow
+# run (an antivirus scan, a busy disk) does not move it.
 
 set -uo pipefail
 runs=${1:-7}
 now() { local t=${EPOCHREALTIME/,/.}; echo "${t/./}"; }   # microseconds
 median() { sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }'; }
+digits() { local x=${1//[^0-9]/}; echo "${x:-0}"; }   # drops a \r from Windows output
 
 prompt_code='
 zmodload zsh/datetime
@@ -42,7 +47,7 @@ for engine in "${engines[@]}"; do
     after=$(awk -v a="$t1" -v b="$t2" 'BEGIN { printf "%d", (b - a) * 1000 }')
     if [[ $engine == p10k ]]; then s_list+=($((total - after))); else s_list+=("$total"); fi
     l_list+=("$total")
-    e_list+=("$(AMR_ZSH_PROMPT=$engine zsh -i -c "$prompt_code" 2>/dev/null </dev/null | tail -n 1)")
+    e_list+=("$(digits "$(AMR_ZSH_PROMPT=$engine zsh -i -c "$prompt_code" 2>/dev/null </dev/null | tail -n 1)")")
     printf '.' >&2
   done
   rm -f "$timing"

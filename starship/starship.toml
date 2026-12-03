@@ -12,7 +12,7 @@
 # Each segment starts with a notch ([] drawn "inverted") and ends with an arrow.
 #
 # The colors live in [palettes.amr] at the bottom. Change them in
-# themes/palette.json and run `node scripts/build-themes.mjs` so the
+# themes/palette.json and run `pnpm build` so Powerlevel10k, the
 # oh-my-posh theme and Windows Terminal get the same change.
 
 "$schema" = 'https://starship.rs/config-schema.json'
