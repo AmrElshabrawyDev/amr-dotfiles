@@ -73,6 +73,16 @@ for sh in bash zsh; do
   MSYSTEM=MINGW64 AMR_DOTFILES=$repo "$sh" -c 'source "$AMR_DOTFILES/shell/aliases.sh"; alias fastfetch' >"$work/ff-$sh.out" 2>&1
   check "fastfetch in $sh on Windows reads windows.jsonc" contains "$work/ff-$sh.out" "fastfetch/windows.jsonc"
 done
+# Inside VS Code (or a fork), zsh loads the editor's shell integration script,
+# found next to the editor's program; here a fake editor in a folder with a space
+editor="$work/Microsoft VS Code"
+mkdir -p "$editor/resources/app/out/vs/workbench/contrib/terminal/common/scripts"
+printf 'amr_test_integration=loaded\n' >"$editor/resources/app/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-rc.zsh"
+zsh_err=$(cd "$HOME" && TERM=xterm-256color TERM_PROGRAM=vscode VSCODE_GIT_ASKPASS_NODE="$editor/Code.exe" \
+  zsh -i -c 'print -r -- "integration: $amr_test_integration"' 2>&1 >"$work/zsh-editor.out")
+check "zsh in an editor terminal starts with no error output" empty "$zsh_err"
+check "zsh in an editor terminal loads the editor's integration" contains "$work/zsh-editor.out" "integration: loaded"
+check "the integration's path is cached for the next tab" test -s "$HOME/.cache/zsh/editor-integration-code"
 zsh_err=$(cd "$HOME" && TERM=xterm-256color AMR_ZSH_PROMPT=starship zsh -i -c 'print -r -- "$AMR_ZSH_PROMPT|${+functions[prompt_starship_precmd]}|${+functions[p10k]}"' 2>&1 >"$work/zsh-starship.out")
 check "zsh with AMR_ZSH_PROMPT=starship starts with no error output" empty "$zsh_err"
 check "zsh with AMR_ZSH_PROMPT=starship uses starship" contains "$work/zsh-starship.out" "starship|1|0"

@@ -21,7 +21,9 @@ if [[ $TERM_PROGRAM == vscode ]]; then
 
   if [[ ! -f $_vsc_script ]]; then
     # 1. Next to the program: <app>/resources/app/... or <app>/<version>/resources/app/...
-    _vsc_found=( ${_vsc_exe:h}/(|*/)resources/app/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-rc.zsh(N) )
+    #    Two patterns, not one: zsh allows no "/" inside a (a|b) glob group.
+    _vsc_rel=resources/app/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-rc.zsh
+    _vsc_found=( ${_vsc_exe:h}/$_vsc_rel(N) ${_vsc_exe:h}/*/$_vsc_rel(N) )
     _vsc_script=${_vsc_found[1]}
     # 2. Ask the editor's command line tool (starts Node.js once, so it is slow)
     if [[ -z $_vsc_script ]] && (( ${+commands[$_vsc_name]} )); then
@@ -33,5 +35,5 @@ if [[ $TERM_PROGRAM == vscode ]]; then
   fi
 
   [[ -f $_vsc_script ]] && source $_vsc_script
-  unset _vsc_exe _vsc_name _vsc_cache _vsc_script _vsc_found
+  unset _vsc_exe _vsc_name _vsc_cache _vsc_script _vsc_found _vsc_rel
 fi
