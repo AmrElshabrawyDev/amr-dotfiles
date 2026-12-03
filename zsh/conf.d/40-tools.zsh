@@ -27,6 +27,7 @@ fi
 # Only when zsh uses starship (AMR_ZSH_PROMPT=starship, see ~/.zshrc).
 if [[ $AMR_ZSH_PROMPT == starship ]]; then
   export STARSHIP_CONFIG=${STARSHIP_CONFIG:-$AMR_DOTFILES/starship/starship.toml}
+  export STARSHIP_LOG=${STARSHIP_LOG:-error}   # no "scanning timed out" warnings
   _cached_init starship --drop 'RPROMPT=' --drop 'PROMPT2=' starship init zsh --print-full-init
 fi
 # The "..." under a command that goes on (both prompts)
@@ -35,7 +36,7 @@ PROMPT2=$'%{\e[38;2;255;255;255m%} ... %{\e[0m%} '
 # The prompt shows the package manager's icon next to the Node.js version, like
 # the oh-my-posh theme. The prompts cannot look at lock files, so this checks them
 # before each prompt (file tests only, no programs) and hands the icon over in
-# AMR_NODE_PM. The first file found wins, in oh-my-posh's order. The icons are
+# _AMR_NODE_PM. The first file found wins, in oh-my-posh's order. The icons are
 # written as UTF-8 bytes: $'\uXXXX' fails when the locale is not UTF-8.
 _amr_node_pm() {
   local icon=
@@ -44,7 +45,7 @@ _amr_node_pm() {
   elif [[ -e bun.lockb || -e bun.lock ]]; then icon=$'\xee\x9d\xaf'
   elif [[ -e package-lock.json || -e package.json ]]; then icon=$'\xee\x98\x96 '
   fi
-  if [[ -n $icon ]]; then export AMR_NODE_PM=$icon; else unset AMR_NODE_PM; fi
+  if [[ -n $icon ]]; then export _AMR_NODE_PM=$icon; else unset _AMR_NODE_PM; fi
 }
 precmd_functions+=(_amr_node_pm)
 

@@ -113,7 +113,7 @@ _amr_node_pm() {
   elif [[ -e bun.lockb || -e bun.lock ]]; then icon=$'\xee\x9d\xaf'
   elif [[ -e package-lock.json || -e package.json ]]; then icon=$'\xee\x98\x96 '
   fi
-  if [[ -n $icon ]]; then export AMR_NODE_PM=$icon; else unset AMR_NODE_PM; fi
+  if [[ -n $icon ]]; then export _AMR_NODE_PM=$icon; else unset _AMR_NODE_PM; fi
 }
 starship_precmd_user_func=_amr_node_pm
 
@@ -128,6 +128,9 @@ starship_precmd_user_func=_amr_node_pm
 # also left out, because it starts starship when a shell opens; it is written
 # below in the theme's white, like oh-my-posh's " ... ".
 export STARSHIP_CONFIG="${STARSHIP_CONFIG:-$AMR_DOTFILES/starship/starship.toml}"
+# Only real errors on screen: a "scanning timed out" warning means starship
+# skipped a segment for this prompt, which needs no action.
+export STARSHIP_LOG="${STARSHIP_LOG:-error}"
 _amr_cached_init starship --drop 'STARSHIP_START_TIME=$(' --drop 'PS2=' starship init bash --print-full-init
 PS2=$'\[\e[38;2;255;255;255m\] ... \[\e[0m\] '
 PS0=${PS0//'${STARSHIP_START_TIME:$((STARSHIP_START_TIME="$(starship_preexec_ps0)",STARSHIP_PREEXEC_READY=0,0)):0}'/}

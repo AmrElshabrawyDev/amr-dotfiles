@@ -19,6 +19,10 @@
 
 add_newline = false # oh-my-posh does not add a blank line either
 command_timeout = 500 # a version lookup slower than this is skipped, not waited on
+# Looking for project files (package.json, *.py...) in a big folder such as
+# your Windows home can take longer than the default 30 ms; then starship skips
+# those segments. 100 ms gives it room, and still never holds the prompt long.
+scan_timeout = 100
 palette = "amr"
 
 format = """
@@ -32,7 +36,7 @@ $character\
 $fill\
 $status\
 ([\ue0b2](fg:sky)$python[\ue0b2](fg:sky inverted))\
-([\ue0b2](fg:lime)${env_var.AMR_NODE_PM}$nodejs[\ue0b2](fg:lime inverted))\
+([\ue0b2](fg:lime)${env_var._AMR_NODE_PM}$nodejs[\ue0b2](fg:lime inverted))\
 $status\
 [\ue0b2](fg:night)$time[\ue0b2](fg:night inverted)\
 $status
@@ -170,9 +174,9 @@ version_format = "${raw}"
 python_binary = ["./venv/bin/python", "python", "python3"]
 
 # The package manager icon in front of the Node.js version. Starship cannot
-# read lock files, so the shell sets AMR_NODE_PM before each prompt
+# read lock files, so the shell sets _AMR_NODE_PM before each prompt
 # (zsh/conf.d/40-tools.zsh, bash/bashrc), with the same icons as oh-my-posh.
-[env_var.AMR_NODE_PM]
+[env_var._AMR_NODE_PM]
 style = "bg:lime fg:ink"
 format = "[ $env_value]($style)"
 

@@ -141,7 +141,7 @@ describe("theme files", () => {
     const body = zsh.slice(0, zsh.indexOf("# amr-palette-start")) + zsh.slice(zsh.indexOf("# amr-palette-end"));
     expect(body.replace(/^\s*#.*$/gm, "").match(/#[0-9A-Fa-f]{6}\b/g), "colors outside the palette").toBeNull();
     const used = [
-      ...captures(body, /amr_color\[([a-z_]+)\]/g),
+      ...captures(body, /_amr_color\[([a-z_]+)\]/g),
       ...captures(body, /_amr_(?:left|right)_shape \$?([a-z_]+)/g).filter((name) => name !== "bg"),
       ...captures(body, /\bbg=([a-z_]+)/g),
     ];

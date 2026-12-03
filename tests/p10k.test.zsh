@@ -12,8 +12,8 @@ source $repo/zsh/p10k.zsh
 integer passed=0 failed=0
 # The color of the segment's body and its text, icons shown as <XXXX>
 render() {
-  amr_git_formatter ${1:-0}
-  local t=$amr_git_format
+  _amr_git_formatter ${1:-0}
+  local t=$_amr_git_format
   REPLY_BG=${${(M)t:#*%K\{(#b)([^\}]#)\}*}:+$match[1]}
   t=${t//\%[FK]\{[^\}]#\}/}; t=${t//\%[SskKf]/}
   local out= c
@@ -23,10 +23,10 @@ render() {
   REPLY_TEXT=$out
 }
 check() {  # name expected-color expected-text
-  if [[ $REPLY_BG == ${amr_color[$2]} && $REPLY_TEXT == $3 ]]; then
+  if [[ $REPLY_BG == ${_amr_color[$2]} && $REPLY_TEXT == $3 ]]; then
     (( ++passed )); print -r -- "  ok    $1"
   else
-    (( ++failed )); print -r -- "  FAIL  $1: got [$REPLY_BG] [$REPLY_TEXT], want [${amr_color[$2]}] [$3]"
+    (( ++failed )); print -r -- "  FAIL  $1: got [$REPLY_BG] [$REPLY_TEXT], want [${_amr_color[$2]}] [$3]"
   fi
 }
 reset_status() {

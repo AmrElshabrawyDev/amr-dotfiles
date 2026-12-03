@@ -21,7 +21,7 @@
 # Palette (generated from themes/palette.json: run pnpm build)
 # ──────────────────────────────
 # amr-palette-start
-typeset -gA amr_color=(
+typeset -gA _amr_color=(
   ok           '#33DD2D'
   error        '#F1184C'
   night        '#003543'
@@ -40,35 +40,35 @@ typeset -gA amr_color=(
 # ──────────────────────────────
 # Shapes and icons
 # ──────────────────────────────
-typeset -g amr_right=$'\xee\x82\xb0'      # U+E0B0 arrow pointing right
-typeset -g amr_left=$'\xee\x82\xb2'       # U+E0B2 arrow pointing left
-typeset -g amr_thin=$'\xee\x82\xb1'       # U+E0B1 thin arrow, between path parts
-typeset -g amr_folder=$'\xef\x84\x95'     # U+F115 folder, for the parts left out
-typeset -g amr_branch=$'\xee\xac\xa7'     # U+EB27 git branch
-typeset -g amr_staged=$'\xef\x81\x86'     # U+F046 staged changes
-typeset -g amr_working=$'\xef\x81\x84'    # U+F044 changes not staged
-typeset -g amr_stash=$'\xee\xad\x8b'      # U+EB4B stash
-typeset -g amr_node=$'\xee\x98\x97'       # U+E617 Node.js
-typeset -g amr_python=$'\xee\x88\xb5'     # U+E235 Python
-typeset -g amr_home=$'\xf0\x9f\x8f\xb0'   # 🏰 home
-typeset -g amr_clock=$'\xe2\x8f\xb0'      # ⏰ time
-typeset -g amr_lock=$'\xf0\x9f\x94\x92'   # 🔒 root
+typeset -g _amr_right=$'\xee\x82\xb0'      # U+E0B0 arrow pointing right
+typeset -g _amr_left=$'\xee\x82\xb2'       # U+E0B2 arrow pointing left
+typeset -g _amr_thin=$'\xee\x82\xb1'       # U+E0B1 thin arrow, between path parts
+typeset -g _amr_folder=$'\xef\x84\x95'     # U+F115 folder, for the parts left out
+typeset -g _amr_branch=$'\xee\xac\xa7'     # U+EB27 git branch
+typeset -g _amr_staged=$'\xef\x81\x86'     # U+F046 staged changes
+typeset -g _amr_working=$'\xef\x81\x84'    # U+F044 changes not staged
+typeset -g _amr_stash=$'\xee\xad\x8b'      # U+EB4B stash
+typeset -g _amr_node=$'\xee\x98\x97'       # U+E617 Node.js
+typeset -g _amr_python=$'\xee\x88\xb5'     # U+E235 Python
+typeset -g _amr_home=$'\xf0\x9f\x8f\xb0'   # 🏰 home
+typeset -g _amr_clock=$'\xe2\x8f\xb0'      # ⏰ time
+typeset -g _amr_lock=$'\xf0\x9f\x94\x92'   # 🔒 root
 
 # The OS icon, worked out once: the same icons the oh-my-posh theme uses
-typeset -g amr_os_icon
+typeset -g _amr_os_icon
 case $OSTYPE in
-  msys*|cygwin*) amr_os_icon=$'\xee\x9c\x8f ' ;;   # U+E70F Windows
-  darwin*)       amr_os_icon=$'\xee\x9c\x91 ' ;;   # U+E711 Apple
+  msys*|cygwin*) _amr_os_icon=$'\xee\x9c\x8f ' ;;   # U+E70F Windows
+  darwin*)       _amr_os_icon=$'\xee\x9c\x91 ' ;;   # U+E711 Apple
   *)
-    amr_os_icon=$'\xee\x9c\x92 '                   # U+E712 Linux
+    _amr_os_icon=$'\xee\x9c\x92 '                   # U+E712 Linux
     if [[ -r /etc/os-release ]]; then
       local _amr_id=${${(M)${(f)"$(</etc/os-release)"}:#ID=*}#ID=}
       case ${_amr_id//\"/} in
-        ubuntu) amr_os_icon=$'\xef\x8c\x9b' ;;     # U+F31B
-        debian) amr_os_icon=$'\xef\x8c\x86' ;;     # U+F306
-        fedora) amr_os_icon=$'\xef\x8c\x8a' ;;     # U+F30A
-        arch)   amr_os_icon=$'\xef\x8c\x83' ;;     # U+F303
-        alpine) amr_os_icon=$'\xef\x8c\x80' ;;     # U+F300
+        ubuntu) _amr_os_icon=$'\xef\x8c\x9b' ;;     # U+F31B
+        debian) _amr_os_icon=$'\xef\x8c\x86' ;;     # U+F306
+        fedora) _amr_os_icon=$'\xef\x8c\x8a' ;;     # U+F30A
+        arch)   _amr_os_icon=$'\xef\x8c\x83' ;;     # U+F303
+        alpine) _amr_os_icon=$'\xef\x8c\x80' ;;     # U+F300
       esac
       unset _amr_id
     fi
@@ -81,43 +81,43 @@ esac
 # The result goes in $REPLY, not printed: catching printed text with $(...)
 # starts a subshell, and on Windows each one costs milliseconds per prompt.
 function _amr_left_shape() {  # bg text
-  REPLY="%F{${amr_color[$1]}}%S$amr_right%s%K{${amr_color[$1]}}$2%k%F{${amr_color[$1]}}$amr_right%f"
+  REPLY="%F{${_amr_color[$1]}}%S$_amr_right%s%K{${_amr_color[$1]}}$2%k%F{${_amr_color[$1]}}$_amr_right%f"
 }
 function _amr_right_shape() {  # bg text
-  REPLY="%F{${amr_color[$1]}}$amr_left%K{${amr_color[$1]}}$2%k%F{${amr_color[$1]}}%S$amr_left%s%f"
+  REPLY="%F{${_amr_color[$1]}}$_amr_left%K{${_amr_color[$1]}}$2%k%F{${_amr_color[$1]}}%S$_amr_left%s%f"
 }
 
 # ──────────────────────────────
 # Segments
 # ──────────────────────────────
 # The last command's result, saved before Powerlevel10k builds the prompt
-typeset -gi amr_status=0
-function _amr_save_status() { amr_status=$? }
+typeset -gi _amr_status=0
+function _amr_save_status() { _amr_status=$? }
 
 # ❯ on the left and ❮ on the right: green after success, red after a failure
 function prompt_amr_chevron() {
-  local c=${amr_color[ok]}
-  (( amr_status )) && c=${amr_color[error]}
-  p10k segment -t "%F{$c}%S$amr_right%s$amr_right%f"
+  local c=${_amr_color[ok]}
+  (( _amr_status )) && c=${_amr_color[error]}
+  p10k segment -t "%F{$c}%S$_amr_right%s$_amr_right%f"
 }
 function prompt_amr_chevron_left() {
-  local c=${amr_color[ok]}
-  (( amr_status )) && c=${amr_color[error]}
-  p10k segment -t "%F{$c}$amr_left%S$amr_left%s%f"
+  local c=${_amr_color[ok]}
+  (( _amr_status )) && c=${_amr_color[error]}
+  p10k segment -t "%F{$c}$_amr_left%S$_amr_left%s%f"
 }
 
 # OS icon, user name and shell, like oh-my-posh's os, session and shell. The
 # arrows drawn in the segment's own color are invisible: they are the spaces.
 function prompt_amr_user() {
-  local n=${amr_color[night]} hidden="%F{${amr_color[night]}}$amr_right"
-  _amr_left_shape night "%F{${amr_color[white]}} $amr_os_icon$hidden%F{${amr_color[lime]}}%n$hidden%F{${amr_color[white]}}zsh "
+  local n=${_amr_color[night]} hidden="%F{${_amr_color[night]}}$_amr_right"
+  _amr_left_shape night "%F{${_amr_color[white]}} $_amr_os_icon$hidden%F{${_amr_color[lime]}}%n$hidden%F{${_amr_color[white]}}zsh "
   p10k segment -t "$REPLY"
 }
 
 # The path, shortened like oh-my-posh's "agnoster_short": 🏰 › folder › current
 function prompt_amr_dir() {
   local p=${(%):-%~}
-  [[ $p == '~'* ]] && p=$amr_home${p#\~}
+  [[ $p == '~'* ]] && p=$_amr_home${p#\~}
   # Git Bash shows drives as /c/...; oh-my-posh and starship show C:
   if [[ $OSTYPE == (msys|cygwin)* && $p == /[a-zA-Z](/*|) ]]; then
     p="${(U)p[2]}:${p:2}"
@@ -126,14 +126,14 @@ function prompt_amr_dir() {
   local -a parts=(${(s:/:)p})
   local text
   if (( $#parts >= 3 )); then
-    text="${parts[1]} $amr_thin $amr_folder $amr_thin ${parts[-1]}"
+    text="${parts[1]} $_amr_thin $_amr_folder $_amr_thin ${parts[-1]}"
   elif (( $#parts == 2 )); then
-    text="${parts[1]} $amr_thin ${parts[2]}"
+    text="${parts[1]} $_amr_thin ${parts[2]}"
   else
     text=${parts[1]:-/}
   fi
   # %% keeps a % in a folder name from being read as a prompt escape
-  _amr_left_shape sky "%F{${amr_color[black]}} ${text//\%/%%}"
+  _amr_left_shape sky "%F{${_amr_color[black]}} ${text//\%/%%}"
   p10k segment -t "$REPLY"
 }
 
@@ -141,14 +141,14 @@ function prompt_amr_dir() {
 # ahead and behind, then ahead, then behind, else lime.
 # $1 is 1 when Powerlevel10k sees changes. It is only used when its fast git
 # helper (gitstatus) is not running: then git's own commands give the text.
-function amr_git_formatter() {
+function _amr_git_formatter() {
   emulate -L zsh
-  typeset -g amr_git_format
+  typeset -g _amr_git_format
   local bg=lime
   if [[ -z $VCS_STATUS_RESULT ]]; then
     (( $1 )) && bg=git_changed
-    _amr_left_shape $bg "%F{${amr_color[ink]}} ${P9K_CONTENT} "
-    amr_git_format=$REPLY
+    _amr_left_shape $bg "%F{${_amr_color[ink]}} ${P9K_CONTENT} "
+    _amr_git_format=$REPLY
     return
   fi
   local changes=$(( VCS_STATUS_NUM_STAGED + VCS_STATUS_NUM_UNSTAGED + VCS_STATUS_NUM_UNTRACKED + VCS_STATUS_NUM_CONFLICTED ))
@@ -163,44 +163,44 @@ function amr_git_formatter() {
   fi
 
   local branch=${VCS_STATUS_LOCAL_BRANCH:-@${VCS_STATUS_COMMIT[1,8]}}
-  local text=" $amr_branch ${branch[1,25]//\%/%%}"
+  local text=" $_amr_branch ${branch[1,25]//\%/%%}"
   local -a staged working
   (( VCS_STATUS_NUM_STAGED )) && staged+=" +$VCS_STATUS_NUM_STAGED"
   (( VCS_STATUS_NUM_UNTRACKED )) && working+=" ?$VCS_STATUS_NUM_UNTRACKED"
   (( VCS_STATUS_NUM_UNSTAGED )) && working+=" ~$VCS_STATUS_NUM_UNSTAGED"
   (( VCS_STATUS_NUM_CONFLICTED )) && working+=" x$VCS_STATUS_NUM_CONFLICTED"
-  (( $#staged )) && text+=" $amr_staged${(j::)staged}"
+  (( $#staged )) && text+=" $_amr_staged${(j::)staged}"
   (( $#staged && $#working )) && text+=" |"
-  (( $#working )) && text+=" $amr_working${(j::)working}"
-  (( VCS_STATUS_STASHES )) && text+=" $amr_stash $VCS_STATUS_STASHES"
-  _amr_left_shape $bg "%F{${amr_color[ink]}}$text "
-  amr_git_format=$REPLY
+  (( $#working )) && text+=" $_amr_working${(j::)working}"
+  (( VCS_STATUS_STASHES )) && text+=" $_amr_stash $VCS_STATUS_STASHES"
+  _amr_left_shape $bg "%F{${_amr_color[ink]}}$text "
+  _amr_git_format=$REPLY
 }
-functions -M amr_git_formatter 2>/dev/null
+functions -M _amr_git_formatter 2>/dev/null
 
 function prompt_amr_python() {
   [[ -n $VIRTUAL_ENV ]] || return
-  _amr_right_shape sky "%F{${amr_color[black]}} $amr_python ${VIRTUAL_ENV:t} "
+  _amr_right_shape sky "%F{${_amr_color[black]}} $_amr_python ${VIRTUAL_ENV:t} "
   p10k segment -t "$REPLY"
 }
 
-# The package manager icon in front of the Node.js version (AMR_NODE_PM, set
+# The package manager icon in front of the Node.js version (_AMR_NODE_PM, set
 # in 40-tools.zsh), then the version from Powerlevel10k's node_version segment
-function amr_node_text() {
-  _amr_right_shape lime "%F{${amr_color[ink]}} ${AMR_NODE_PM}${P9K_CONTENT#v} $amr_node "
-  typeset -g amr_node_format=$REPLY
+function _amr_node_text() {
+  _amr_right_shape lime "%F{${_amr_color[ink]}} ${_AMR_NODE_PM}${P9K_CONTENT#v} $_amr_node "
+  typeset -g _amr_node_format=$REPLY
 }
-functions -M amr_node_text 2>/dev/null
+functions -M _amr_node_text 2>/dev/null
 
 function prompt_amr_time() {
-  _amr_right_shape night "%F{${amr_color[white]}} $amr_clock %D{%H:%M} "
+  _amr_right_shape night "%F{${_amr_color[white]}} $_amr_clock %D{%H:%M} "
   p10k segment -t "$REPLY"
 }
 
 # Second line: a red 🔒 when running as root or administrator
 function prompt_amr_root() {
   (( UID == 0 )) || [[ -n $_amr_is_admin ]] || return
-  _amr_left_shape error "%F{${amr_color[ink]}} $amr_lock "
+  _amr_left_shape error "%F{${_amr_color[ink]}} $_amr_lock "
   p10k segment -t "$REPLY"
 }
 
@@ -211,8 +211,8 @@ function prompt_amr_root() {
 # opens, before the rest of ~/.zshrc loads. It saves only the segments that
 # have an instant_prompt_* function, so each segment above gets one. A new tab
 # has no failed command yet, so its chevrons are always green.
-function instant_prompt_amr_chevron()      { local amr_status=0; prompt_amr_chevron }
-function instant_prompt_amr_chevron_left() { local amr_status=0; prompt_amr_chevron_left }
+function instant_prompt_amr_chevron()      { local _amr_status=0; prompt_amr_chevron }
+function instant_prompt_amr_chevron_left() { local _amr_status=0; prompt_amr_chevron_left }
 function instant_prompt_amr_user()         { prompt_amr_user }
 function instant_prompt_amr_dir()          { prompt_amr_dir }
 function instant_prompt_amr_python()       { prompt_amr_python }
@@ -251,13 +251,13 @@ function instant_prompt_amr_root()         { prompt_amr_root }
   typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
   typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL=
 
-  # git: Powerlevel10k's fast git helper (gitstatus), drawn by amr_git_formatter
+  # git: Powerlevel10k's fast git helper (gitstatus), drawn by _amr_git_formatter
   typeset -g POWERLEVEL9K_VCS_BACKENDS=(git)
   typeset -g POWERLEVEL9K_VCS_DISABLE_GITSTATUS_FORMATTING=true
-  typeset -g POWERLEVEL9K_VCS_CONTENT_EXPANSION='${$((amr_git_formatter(0)))+${amr_git_format}}'
-  typeset -g POWERLEVEL9K_VCS_{MODIFIED,UNTRACKED,CONFLICTED}_CONTENT_EXPANSION='${$((amr_git_formatter(1)))+${amr_git_format}}'
+  typeset -g POWERLEVEL9K_VCS_CONTENT_EXPANSION='${$((_amr_git_formatter(0)))+${_amr_git_format}}'
+  typeset -g POWERLEVEL9K_VCS_{MODIFIED,UNTRACKED,CONFLICTED}_CONTENT_EXPANSION='${$((_amr_git_formatter(1)))+${_amr_git_format}}'
   typeset -g POWERLEVEL9K_VCS_{STAGED,UNSTAGED,UNTRACKED,CONFLICTED,COMMITS_AHEAD,COMMITS_BEHIND}_MAX_NUM=-1
-  typeset -g POWERLEVEL9K_VCS_BRANCH_ICON="$amr_branch "  # for git's own commands (below)
+  typeset -g POWERLEVEL9K_VCS_BRANCH_ICON="$_amr_branch "  # for git's own commands (below)
   # gitstatus downloads a small program (gitstatusd) the first time. Where that
   # cannot work (no internet, or a system it has no build for), set
   # AMR_GITSTATUS=off in ~/.zshenv: git's own commands are used instead, slower.
@@ -265,7 +265,7 @@ function instant_prompt_amr_root()         { prompt_amr_root }
 
   # Node.js: shown in a project folder, like oh-my-posh ("display_mode": "files")
   typeset -g POWERLEVEL9K_NODE_VERSION_PROJECT_ONLY=true
-  typeset -g POWERLEVEL9K_NODE_VERSION_CONTENT_EXPANSION='${$((amr_node_text()))+${amr_node_format}}'
+  typeset -g POWERLEVEL9K_NODE_VERSION_CONTENT_EXPANSION='${$((_amr_node_text()))+${_amr_node_format}}'
 
   typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=off
   typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
