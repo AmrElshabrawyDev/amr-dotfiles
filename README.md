@@ -46,7 +46,7 @@ programs**. The prompts were rendered and compared color by color. See
 - **Same shortcuts in every shell**: `gst`, `gco`, `gp`, `ni`, `pnd`... mean the same in zsh, bash and PowerShell, and with eza installed, `ls` lists files with icons the same way in all three.
 - **Safe to try**: the installer backs up every file it replaces, has `--dry-run`, and `--restore` puts everything back.
 - **`amr-doctor`**: one command checks the whole setup and says what to fix.
-- **System info in the same colors**: `fastfetch` shows your OS logo, CPU, GPU, memory and disk in the palette's colors. It runs only when you type it, and shows no computer name or IP address, so a screenshot is safe to share.
+- **System info in the same colors**: `fastfetch` shows your OS logo, CPU, GPU, memory and disk in the palette's colors; on Windows, the classic Windows flag in the prompt's four colors. It runs only when you type it, and shows no computer name or IP address, so a screenshot is safe to share.
 - **Readable colors**: contrast checked by tests (text 4.5:1, status arrows 3:1).
 
 ## Tech stack
@@ -190,7 +190,7 @@ starship/starship.toml # the prompt for bash (and zsh, if you choose it)
 oh-my-posh/            # the prompt for PowerShell
 themes/palette.json    # every color, in one place
 windows-terminal/      # the color scheme fragment (generated)
-fastfetch/config.jsonc # the system info: its lines and colors (generated)
+fastfetch/              # system info: config.jsonc, and windows.jsonc with the Windows flag (generated)
 scripts/               # build-themes.ts, contrast.ts
 bin/amr-doctor         # the setup check
 tests/                 # theme, installer and PowerShell tests
@@ -199,9 +199,9 @@ docs/                  # zsh on Windows, speed, screenshots
 
 ## Testing
 
-- **Themes** (Vitest, 42 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt and fastfetch text reads at 4.5:1 or more, the status arrows reach 3:1 against the terminal, and fastfetch shows no computer name, IP address or Wi-Fi.
+- **Themes** (Vitest, 53 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt and fastfetch text reads at 4.5:1 or more, the status arrows reach 3:1 against the terminal, fastfetch shows no computer name, IP address or Wi-Fi, and its Windows config differs only in the logo.
 - **Git segment** (`tests/p10k.test.zsh`, 13 checks): the Powerlevel10k git color and text for each repo state, in oh-my-posh's order.
-- **Installer** (27 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, `fastfetch` reads the repo config, `amr-` and Tab lists only commands, and restore brings everything back.
+- **Installer** (29 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, `fastfetch` reads the repo config (the Windows one in Git Bash), `amr-` and Tab lists only commands, and restore brings everything back.
 - **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, `fastfetch` reads the repo config, `ls` uses eza when it is installed, and the startup time is measured.
 - Each check was proved able to fail by breaking the code on purpose first.
 

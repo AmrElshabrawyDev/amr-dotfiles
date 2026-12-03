@@ -129,7 +129,7 @@ Remove-Item -Recurse -Force `$fakeDir
         Add-Result "$n is our function" ($kind -eq 'Function') "found: $kind"
     }
     Add-Result 'gc "message" commits with one message' ($r.gcMessage -eq '[commit][-m][fix the header]') $r.gcMessage
-    Add-Result 'fastfetch uses the repo config' ($r.fastfetch -like '--config *fastfetch\config.jsonc* --pipe') $r.fastfetch
+    Add-Result 'fastfetch uses the repo config (Windows flag)' ($r.fastfetch -like '--config *fastfetch\windows.jsonc* --pipe') $r.fastfetch
     if ($r.ezaFound) { Add-Result 'ls lists with eza, like zsh and bash' ($r.lsKind -eq 'Function') "found: $($r.lsKind)" }
     else { Add-Result 'ls stays Get-ChildItem without eza' ($r.lsKind -eq 'Alias') "found: $($r.lsKind)" }
     Add-Result 'gc alone opens the editor' ($r.gcEmpty -eq '[commit][--verbose]') $r.gcEmpty

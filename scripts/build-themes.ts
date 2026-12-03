@@ -31,6 +31,7 @@ export const THEME_FILES = [
   "oh-my-posh/amr.omp.json",
   "windows-terminal/amr-rich-github.json",
   "fastfetch/config.jsonc",
+  "fastfetch/windows.jsonc",
 ] as const;
 
 export type ThemeFile = (typeof THEME_FILES)[number];
@@ -104,13 +105,25 @@ function pick(colors: Colors, name: string): string {
  * listed here; each one names the module that reads it. Left out on purpose,
  * because a screenshot of it is often shared: the computer's name (the title
  * shows the user name only), IP addresses, Wi-Fi and the location.
+ *
+ * "default" keeps the system's own logo, drawn in sky and lime. "windows" is
+ * the same config with the classic Windows flag, its four panes in the
+ * prompt's four colors (fastfetch's "Windows" logo). The `fastfetch` command
+ * reads windows.jsonc on Windows only.
  */
-export function fastfetchConfig(palette: Palette): string {
+export function fastfetchConfig(palette: Palette, logo: "default" | "windows" = "default"): string {
   const p = (name: string) => pick(palette.prompt, name);
   const t = (name: string) => pick(palette.terminal, name);
   const config = {
     $schema: "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-    logo: { color: { "1": p("sky"), "2": p("lime") }, padding: { right: 3 } },
+    logo:
+      logo === "windows"
+        ? {
+            source: "Windows",
+            color: { "1": p("error"), "2": p("ok"), "3": p("sky"), "4": p("lime") },
+            padding: { right: 3 },
+          }
+        : { color: { "1": p("sky"), "2": p("lime") }, padding: { right: 3 } },
     display: {
       separator: "  ",
       color: { keys: p("ok"), title: p("lime"), output: t("foreground"), separator: p("sky") },
@@ -139,7 +152,9 @@ export function fastfetchConfig(palette: Palette): string {
     "// fastfetch: system info next to the OS logo, in the amr-dotfiles colors.",
     "// Made by `pnpm build` from themes/palette.json: change the colors there, and",
     "// the lines in scripts/build-themes.ts (fastfetchConfig).",
-    "// The `fastfetch` command in zsh, bash and PowerShell reads this file;",
+    logo === "windows"
+      ? "// The `fastfetch` command in zsh, bash and PowerShell reads this file on Windows;"
+      : "// The `fastfetch` command in zsh, bash and PowerShell reads this file (windows.jsonc on Windows);",
     "// `command fastfetch` (zsh, bash) runs it with your own config instead.",
   ];
   return `${header.join("\n")}\n${toJson(config)}`;
@@ -154,6 +169,7 @@ export function buildAll(palette: Palette, files: ThemeFiles): ThemeFiles {
     "oh-my-posh/amr.omp.json": ompWithPalette(files["oh-my-posh/amr.omp.json"], prompt),
     "windows-terminal/amr-rich-github.json": terminalFragment(palette.terminal),
     "fastfetch/config.jsonc": fastfetchConfig(palette),
+    "fastfetch/windows.jsonc": fastfetchConfig(palette, "windows"),
   };
 }
 

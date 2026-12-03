@@ -181,12 +181,15 @@ function cvite { pnpm create vite@latest @args }
 # =============================
 # fastfetch: system info next to the OS logo
 # =============================
-# In this setup's colors (fastfetch\config.jsonc), like zsh and bash. Only when
-# you type it, so new tabs stay fast. fastfetch.exe runs it with your own config.
+# In this setup's colors, like zsh and bash: on Windows the classic Windows flag
+# (fastfetch\windows.jsonc), elsewhere the system's own logo (config.jsonc).
+# Only when you type it, so new tabs stay fast. fastfetch.exe runs it with your
+# own config.
 function fastfetch {
     $exe = Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $exe) { Write-Host 'fastfetch is not installed:  scoop install fastfetch  (or winget install fastfetch)'; return }
-    & $exe.Source --config (Join-Path $AmrDotfiles 'fastfetch\config.jsonc') @args
+    $file = if ($env:OS -eq 'Windows_NT') { 'windows.jsonc' } else { 'config.jsonc' }
+    & $exe.Source --config (Join-Path $AmrDotfiles "fastfetch\$file") @args
 }
 
 # =============================

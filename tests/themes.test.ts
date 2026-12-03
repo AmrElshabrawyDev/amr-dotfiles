@@ -168,31 +168,61 @@ describe("fastfetch", () => {
     format?: string;
   }
   interface Config {
+    logo: { source?: string; color: Record<string, string> };
     display: { color: Record<string, string>; percent: { color: Record<string, string> } };
     modules: (string | Module)[];
   }
-  // JSONC: the file starts with // comment lines
-  const config = JSON.parse(readRepoFile("fastfetch/config.jsonc").replace(/^\/\/.*$/gm, "")) as Config;
-  const { color: display, percent } = config.display;
+  // JSONC: the files start with // comment lines
+  const read = (file: string) => JSON.parse(readRepoFile(file).replace(/^\/\/.*$/gm, "")) as Config;
+  const files = ["fastfetch/config.jsonc", "fastfetch/windows.jsonc"];
 
-  test.each(["keys", "title", "output"])("%s text is readable (4.5:1)", (name) => {
-    const ratio = contrast(color(display, name), color(terminal, "background"));
-    expect(ratio, `${name} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  describe.each(files)("%s", (file) => {
+    const config = read(file);
+    const { color: display, percent } = config.display;
+
+    test.each(["keys", "title", "output"])("%s text is readable (4.5:1)", (name) => {
+      const ratio = contrast(color(display, name), color(terminal, "background"));
+      expect(ratio, `${name} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test.each(["green", "yellow", "red"])("the %s usage percent is readable (4.5:1)", (name) => {
+      const ratio = contrast(color(percent.color, name), color(terminal, "background"));
+      expect(ratio, `${name} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test("the logo stands out from the terminal (3:1)", () => {
+      for (const [n, hex] of Object.entries(config.logo.color)) {
+        const ratio = contrast(hex, color(terminal, "background"));
+        expect(ratio, `logo color ${n} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    test("shows nothing private (screenshots of it get shared)", () => {
+      const modules = config.modules.map((m) => (typeof m === "string" ? { type: m } : m));
+      const types = modules.map((m) => m.type.toLowerCase());
+      for (const name of ["localip", "publicip", "wifi", "weather", "dns", "users", "host"]) {
+        expect(types, `the ${name} module`).not.toContain(name);
+      }
+      // The title shows the user name only, never the computer's name
+      const title = modules.find((m) => m.type === "title");
+      expect(title?.format).toBe("{user-name-colored}");
+    });
   });
 
-  test.each(["green", "yellow", "red"])("the %s usage percent is readable (4.5:1)", (name) => {
-    const ratio = contrast(color(percent.color, name), color(terminal, "background"));
-    expect(ratio, `${name} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  test("on Windows: the classic flag in the prompt's four colors", () => {
+    const { logo } = read("fastfetch/windows.jsonc");
+    expect(logo.source).toBe("Windows");
+    expect(logo.color).toEqual({
+      "1": color(prompt, "error"),
+      "2": color(prompt, "ok"),
+      "3": color(prompt, "sky"),
+      "4": color(prompt, "lime"),
+    });
   });
 
-  test("shows nothing private (screenshots of it get shared)", () => {
-    const modules = config.modules.map((m) => (typeof m === "string" ? { type: m } : m));
-    const types = modules.map((m) => m.type.toLowerCase());
-    for (const name of ["localip", "publicip", "wifi", "weather", "dns", "users", "host"]) {
-      expect(types, `the ${name} module`).not.toContain(name);
-    }
-    // The title shows the user name only, never the computer's name
-    const title = modules.find((m) => m.type === "title");
-    expect(title?.format).toBe("{user-name-colored}");
+  test("both files show the same lines in the same colors (only the logo differs)", () => {
+    const [main, windows] = files.map(read) as [Config, Config];
+    expect(windows.display).toEqual(main.display);
+    expect(windows.modules).toEqual(main.modules);
   });
 });

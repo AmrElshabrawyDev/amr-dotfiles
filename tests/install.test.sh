@@ -62,6 +62,11 @@ check "zsh loaded the repo modules and Powerlevel10k" contains "$work/zsh.out" "
 (cd "$HOME" && zsh -i -c 'print -r -- "${aliases[fastfetch]}"; zstyle -s ":completion:*:-command-:*:parameters" ignored-patterns x; print -r -- "tab hides: $x"') >"$work/zsh-extra.out" 2>/dev/null
 check "fastfetch in zsh reads the repo config" contains "$work/zsh-extra.out" "fastfetch --config \"\$AMR_DOTFILES/fastfetch/config.jsonc\""
 check "amr- and Tab hides the AMR_ variables" contains "$work/zsh-extra.out" "tab hides: AMR_* _AMR_*"
+# Git Bash and zsh on Windows set MSYSTEM: there fastfetch draws the Windows flag
+for sh in bash zsh; do
+  MSYSTEM=MINGW64 AMR_DOTFILES=$repo "$sh" -c 'source "$AMR_DOTFILES/shell/aliases.sh"; alias fastfetch' >"$work/ff-$sh.out" 2>&1
+  check "fastfetch in $sh on Windows reads windows.jsonc" contains "$work/ff-$sh.out" "fastfetch/windows.jsonc"
+done
 zsh_err=$(cd "$HOME" && TERM=xterm-256color AMR_ZSH_PROMPT=starship zsh -i -c 'print -r -- "$AMR_ZSH_PROMPT|${+functions[prompt_starship_precmd]}|${+functions[p10k]}"' 2>&1 >"$work/zsh-starship.out")
 check "zsh with AMR_ZSH_PROMPT=starship starts with no error output" test -z "$zsh_err"
 check "zsh with AMR_ZSH_PROMPT=starship uses starship" contains "$work/zsh-starship.out" "starship|1|0"
