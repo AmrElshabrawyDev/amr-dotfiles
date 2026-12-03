@@ -3,7 +3,7 @@
 # amr-dotfiles installer for zsh and bash (Linux, macOS, Git Bash on Windows)
 # =============================================================
 # Usage:
-#   ./install.sh --zsh        zsh + Oh My Zsh + starship (Git Bash opens zsh)
+#   ./install.sh --zsh        zsh + Oh My Zsh + Powerlevel10k (Git Bash opens zsh)
 #   ./install.sh --bash       bash only, with the same prompt and aliases
 #   ./install.sh --all        --zsh, plus PowerShell when pwsh is installed
 #   ./install.sh --dry-run    show what would change, change nothing
@@ -12,7 +12,7 @@
 # What it changes, and nothing else:
 #   ~/.zshrc, ~/.bashrc       replaced by small loaders (old ones backed up)
 #   ~/.bash_profile           created only if missing
-#   ~/.oh-my-zsh              cloned if missing (--zsh)
+#   ~/.oh-my-zsh              cloned if missing (--zsh), with Powerlevel10k in it
 #   Windows Terminal          a color scheme file in its Fragments folder
 # Backups go to ~/.config/amr-dotfiles-backup/<date-time>/.
 
@@ -20,6 +20,7 @@ set -euo pipefail
 
 REPO_URL="https://github.com/AmrElshabrawyDev/amr-dotfiles.git"
 OMZ_URL="https://github.com/ohmyzsh/ohmyzsh.git"
+P10K_URL="https://github.com/romkatv/powerlevel10k.git"
 BACKUP_ROOT="$HOME/.config/amr-dotfiles-backup"
 
 mode= dry_run=0
@@ -150,6 +151,11 @@ if [[ $mode == zsh || $mode == all ]]; then
   if [[ ! -d $HOME/.oh-my-zsh ]]; then
     step "Cloning Oh My Zsh from $OMZ_URL (its own installer would replace ~/.zshrc)"
     run git clone --depth=1 "$OMZ_URL" "$HOME/.oh-my-zsh"
+  fi
+  p10k_dir="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
+  if [[ ! -d $p10k_dir ]]; then
+    step "Cloning Powerlevel10k from $P10K_URL (the zsh prompt)"
+    run git clone --depth=1 "$P10K_URL" "$p10k_dir"
   fi
   install_loader "$DOTFILES/zsh/zshrc" "$HOME/.zshrc"
   # The startup cache is rebuilt from the new files on the next tab

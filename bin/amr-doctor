@@ -39,11 +39,32 @@ for tool in git zsh starship; do
 done
 if [[ -f $HOME/.oh-my-zsh/oh-my-zsh.sh ]]; then pass "Oh My Zsh: $HOME/.oh-my-zsh"
 else fail "Oh My Zsh is missing" "install.sh --zsh clones it"; fi
+p10k_dir=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
+if [[ -f $p10k_dir/powerlevel10k.zsh-theme ]]; then pass "Powerlevel10k: $p10k_dir"
+else note "Powerlevel10k is missing, so zsh uses starship" "install.sh --zsh clones it"; fi
 for tool in fzf zoxide eza; do
   if has "$tool"; then pass "$tool (optional)"; else note "$tool is not installed (optional)"; fi
 done
 
 section "Prompt"
+# Which prompt zsh uses: the doctor runs in bash, so ask zsh itself
+if has zsh && [[ -f ~/.zshrc ]]; then
+  engine=$(zsh -i -c 'print -r -- $AMR_ZSH_PROMPT' 2>/dev/null </dev/null | tail -n 1)
+  pass "zsh prompt: ${engine:-unknown} (bash: starship, PowerShell: oh-my-posh)"
+  if [[ $engine == p10k ]]; then
+    if [[ ${AMR_GITSTATUS:-} == off ]]; then
+      note "gitstatus is off (AMR_GITSTATUS=off): the git segment uses git's own, slower commands"
+    elif ls "${XDG_CACHE_HOME:-$HOME/.cache}"/gitstatus/gitstatusd* >/dev/null 2>&1; then
+      pass "gitstatus is installed (fast git segment)"
+    else
+      note "gitstatus is not downloaded yet" "open a zsh tab inside a git folder: Powerlevel10k downloads it once"
+    fi
+  fi
+fi
+case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in
+  *[Uu][Tt][Ff]-8* | *[Uu][Tt][Ff]8*) pass "the locale is UTF-8" ;;
+  *) note "the locale is not UTF-8 (LANG=${LANG:-unset})" "icons may break, and Powerlevel10k starts locale -a on every tab: export LANG=en_US.UTF-8 in ~/.zshenv" ;;
+esac
 config=${STARSHIP_CONFIG:-$DOTFILES/starship/starship.toml}
 if [[ $config == "$DOTFILES/starship/starship.toml" ]]; then pass "starship uses the repo config"
 else note "starship uses $config, not the repo config" "unset STARSHIP_CONFIG to use the shared prompt"; fi

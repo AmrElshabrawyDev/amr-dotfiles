@@ -88,7 +88,7 @@ test("zsh comment and suggestion grays are readable", () => {
 });
 
 test("theme files match palette.json (run node scripts/build-themes.mjs)", () => {
-  const paths = ["starship/starship.toml", "oh-my-posh/amr.omp.json", "windows-terminal/amr-rich-github.json"];
+  const paths = ["zsh/p10k.zsh", "starship/starship.toml", "oh-my-posh/amr.omp.json", "windows-terminal/amr-rich-github.json"];
   const current = Object.fromEntries(paths.map((path) => [path, read(path)]));
   const built = buildAll(palette, current);
   for (const path of paths) assert.equal(current[path], built[path], `${path} is out of date`);
@@ -110,6 +110,19 @@ test("starship uses palette names, never its own hex colors", () => {
   const stray = body.replace(/^\s*#.*$/gm, "").match(/#[0-9A-Fa-f]{6}\b/g);
   assert.equal(stray, null, `colors outside the palette: ${stray}`);
   const used = new Set([...body.matchAll(/\b(?:fg|bg):([a-z_]+)/g)].map((m) => m[1]));
+  for (const name of used) assert.ok(name in prompt, `${name} is not in palette.json`);
+});
+
+test("Powerlevel10k uses palette names, never its own hex colors", () => {
+  const zsh = read("zsh/p10k.zsh");
+  const body = zsh.slice(0, zsh.indexOf("# amr-palette-start")) + zsh.slice(zsh.indexOf("# amr-palette-end"));
+  const stray = body.replace(/^\s*#.*$/gm, "").match(/#[0-9A-Fa-f]{6}\b/g);
+  assert.equal(stray, null, `colors outside the palette: ${stray}`);
+  const used = new Set([
+    ...[...body.matchAll(/amr_color\[([a-z_]+)\]/g)].map((m) => m[1]),
+    ...[...body.matchAll(/_amr_(?:left|right)_shape \$?([a-z_]+)/g)].map((m) => m[1]).filter((n) => n !== "bg"),
+    ...[...body.matchAll(/\bbg=([a-z_]+)/g)].map((m) => m[1]),
+  ]);
   for (const name of used) assert.ok(name in prompt, `${name} is not in palette.json`);
 });
 

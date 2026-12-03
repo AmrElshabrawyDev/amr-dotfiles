@@ -25,6 +25,13 @@ mkdir -p "$HOME"
 printf 'OLD-ZSHRC\n' > "$HOME/.zshrc"
 printf 'OLD-BASHRC\n' > "$HOME/.bashrc"
 if [[ -n ${OMZ_SOURCE:-} ]]; then cp -r "$OMZ_SOURCE" "$HOME/.oh-my-zsh"; fi
+if [[ -n ${P10K_SOURCE:-} ]]; then
+  mkdir -p "$HOME/.oh-my-zsh/custom/themes" && cp -r "$P10K_SOURCE" "$HOME/.oh-my-zsh/custom/themes/powerlevel10k"
+fi
+# Powerlevel10k's gitstatus would download its helper program; not in tests
+export AMR_GITSTATUS=off
+# A UTF-8 locale, as Git Bash sets (without one, Powerlevel10k runs `locale -a`)
+export LANG=C.UTF-8
 install() { (cd "$work" && "$repo/install.sh" "$@") > "$work/out.txt" 2>&1; }
 
 echo "dry run"
@@ -45,11 +52,15 @@ check "one backup folder" test ${#backups[@]} -eq 1
 check "backup keeps the old ~/.zshrc" contains "${backups[0]}.zshrc" "OLD-ZSHRC"
 check "backup keeps the old ~/.bashrc" contains "${backups[0]}.bashrc" "OLD-BASHRC"
 check "Oh My Zsh is there" test -f "$HOME/.oh-my-zsh/oh-my-zsh.sh"
+check "Powerlevel10k is there" test -f "$HOME/.oh-my-zsh/custom/themes/powerlevel10k/powerlevel10k.zsh-theme"
 
 echo "the installed shells start cleanly"
-zsh_err=$(cd "$HOME" && TERM=xterm-256color zsh -i -c 'print -r -- "$AMR_DOTFILES|${+functions[_cached_init]}"' 2>&1 >"$work/zsh.out")
+zsh_err=$(cd "$HOME" && TERM=xterm-256color zsh -i -c 'print -r -- "$AMR_DOTFILES|${+functions[_cached_init]}|$AMR_ZSH_PROMPT|${+functions[p10k]}"' 2>&1 >"$work/zsh.out")
 check "zsh starts with no error output" test -z "$zsh_err"
-check "zsh loaded the repo modules" contains "$work/zsh.out" "$repo|1"
+check "zsh loaded the repo modules and Powerlevel10k" contains "$work/zsh.out" "$repo|1|p10k|1"
+zsh_err=$(cd "$HOME" && TERM=xterm-256color AMR_ZSH_PROMPT=starship zsh -i -c 'print -r -- "$AMR_ZSH_PROMPT|${+functions[prompt_starship_precmd]}|${+functions[p10k]}"' 2>&1 >"$work/zsh-starship.out")
+check "zsh with AMR_ZSH_PROMPT=starship starts with no error output" test -z "$zsh_err"
+check "zsh with AMR_ZSH_PROMPT=starship uses starship" contains "$work/zsh-starship.out" "starship|1|0"
 if command -v strace >/dev/null 2>&1; then
   # Speed is the point of this setup: once the caches exist, opening a tab
   # must start no programs at all (each costs tens of ms on Windows)

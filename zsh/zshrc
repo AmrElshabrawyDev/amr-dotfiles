@@ -1,5 +1,5 @@
 # ====================================
-# amr-dotfiles: zsh (Oh My Zsh + starship), tuned for Git Bash on Windows
+# amr-dotfiles: zsh (Oh My Zsh + Powerlevel10k or starship), tuned for Git Bash on Windows
 # ====================================
 # amr-dotfiles loader, installed as ~/.zshrc. The settings live in small files under conf.d/:
 #   0*-*.zsh load BEFORE Oh My Zsh (caches that make it start faster)
@@ -9,8 +9,29 @@
 export AMR_DOTFILES="${AMR_DOTFILES:-$HOME/.config/amr-dotfiles}"
 export ZSH="$HOME/.oh-my-zsh"
 
-# starship draws the prompt, so Oh My Zsh loads no theme
-ZSH_THEME=""
+# The prompt: Powerlevel10k (p10k, the default) or starship, the one bash uses.
+# To switch, put `export AMR_ZSH_PROMPT=starship` in ~/.zshenv, which zsh
+# reads before this file. Without Powerlevel10k installed, starship is used.
+: ${AMR_ZSH_PROMPT:=p10k}
+[[ $AMR_ZSH_PROMPT == p10k && ! -r ${ZSH_CUSTOM:-$ZSH/custom}/themes/powerlevel10k/powerlevel10k.zsh-theme ]] && AMR_ZSH_PROMPT=starship
+
+# Powerlevel10k's instant prompt: the prompt shows at once, drawn from the last
+# session, while the rest of this file loads. It must stay near the top.
+if [[ $AMR_ZSH_PROMPT == p10k && -r ${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh ]]; then
+  source ${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh
+fi
+
+# Oh My Zsh loads Powerlevel10k as its theme; starship needs none
+if [[ $AMR_ZSH_PROMPT == p10k ]]; then
+  ZSH_THEME="powerlevel10k/powerlevel10k"
+  # Powerlevel10k starts `who` on every new tab to find out whether this is
+  # an SSH session, for a segment this prompt does not show. Telling it
+  # "not SSH, already checked for this terminal" skips that program.
+  typeset -gix P9K_SSH=0
+  typeset -gx _P9K_SSH_TTY=$TTY
+else
+  ZSH_THEME=""
+fi
 
 # Remind about Oh My Zsh updates every 2 weeks instead of updating silently.
 # An old Oh My Zsh misses the startup caches this setup relies on.
@@ -32,6 +53,9 @@ source "$ZSH/oh-my-zsh.sh"
 
 for _amr_file in "$AMR_DOTFILES"/zsh/conf.d/[1-9]*.zsh(N); do source "$_amr_file"; done
 unset _amr_file
+
+# Powerlevel10k's settings: last, so its prompt hooks run after the others
+if [[ $AMR_ZSH_PROMPT == p10k ]]; then source "$AMR_DOTFILES/zsh/p10k.zsh"; fi
 
 # An `if`, not `&&`: a missing file must not leave $? at 1, or the first
 # prompt would show the red "last command failed" chevrons.

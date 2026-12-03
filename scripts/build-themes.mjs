@@ -1,8 +1,8 @@
 // ====================================
 // 🎨 Build every theme file from themes/palette.json
 // ====================================
-// The prompt colors go to starship ([palettes.amr]) and oh-my-posh ("palette"),
-// so zsh, bash and PowerShell look the same. The terminal colors become a
+// The prompt colors go to Powerlevel10k (amr_color), starship ([palettes.amr])
+// and oh-my-posh ("palette"), so zsh, bash and PowerShell look the same. The terminal colors become a
 // Windows Terminal fragment: a separate file Windows Terminal reads on its own,
 // so your settings.json is never edited.
 //
@@ -49,6 +49,19 @@ export function ompWithPalette(json, colors) {
   return toJson(theme);
 }
 
+/** zsh/p10k.zsh with the lines between its palette markers replaced. */
+export function p10kWithPalette(zsh, colors) {
+  const start = "# amr-palette-start\n";
+  const end = "# amr-palette-end\n";
+  const from = zsh.indexOf(start);
+  const to = zsh.indexOf(end);
+  if (from === -1 || to < from) throw new Error("zsh/p10k.zsh has no amr-palette-start/end markers");
+  const width = Math.max(...Object.keys(colors).map((name) => name.length));
+  const lines = Object.entries(colors).map(([name, hex]) => `  ${name.padEnd(width)} '${hex}'`);
+  const table = `typeset -gA amr_color=(\n${lines.join("\n")}\n)\n`;
+  return `${zsh.slice(0, from + start.length)}${table}${zsh.slice(to)}`;
+}
+
 /**
  * A Windows Terminal fragment that adds the color scheme. Pick it in
  * Settings > Defaults > Appearance > Color scheme. Only "schemes" is written:
@@ -62,6 +75,7 @@ export function terminalFragment(terminal) {
 export function buildAll(palette, files) {
   const prompt = withoutComments(palette.prompt);
   return {
+    "zsh/p10k.zsh": p10kWithPalette(files["zsh/p10k.zsh"], prompt),
     "starship/starship.toml": starshipWithPalette(files["starship/starship.toml"], prompt),
     "oh-my-posh/amr.omp.json": ompWithPalette(files["oh-my-posh/amr.omp.json"], prompt),
     "windows-terminal/amr-rich-github.json": terminalFragment(palette.terminal),
@@ -77,7 +91,7 @@ function main() {
     }
   };
   const palette = JSON.parse(read("themes/palette.json"));
-  const paths = ["starship/starship.toml", "oh-my-posh/amr.omp.json", "windows-terminal/amr-rich-github.json"];
+  const paths = ["zsh/p10k.zsh", "starship/starship.toml", "oh-my-posh/amr.omp.json", "windows-terminal/amr-rich-github.json"];
   const current = Object.fromEntries(paths.map((path) => [path, read(path)]));
   const built = buildAll(palette, current);
 

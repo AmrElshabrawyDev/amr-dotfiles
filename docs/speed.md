@@ -59,6 +59,32 @@ amr-doctor
 It times three zsh starts and shows the best. On Windows, anything under
 about 0.7 s is in line with the numbers above.
 
+## The zsh prompt: starship, then Powerlevel10k
+
+Opening a tab was fast, but every prompt still cost time. Inside this repo on
+Windows, `time (repeat 10 starship prompt >/dev/null)` took 4.729 s: about
+**473 ms each time you press Enter**, at 7% CPU, so starship was mostly
+waiting. `starship timings` showed where:
+
+| Part | Time |
+|---|---|
+| `git_status` | 214 ms |
+| `git_branch` | 147 ms |
+| `nodejs` | 63 ms |
+| everything else | under 1 ms each |
+
+Powerlevel10k draws the prompt inside zsh, and its gitstatus helper keeps
+running in the background with the repo's state ready, so the prompt does not
+wait for git. It reads the Node.js version once and keeps it until `node`
+changes. A cached zsh start with Powerlevel10k still starts **no programs**
+(checked with `strace`; on Windows the gitstatus helper is started once per
+tab, in the background). Its per-prompt time on Windows is the next thing to
+measure.
+
+Two programs Powerlevel10k would start on every tab are avoided: `who`, to
+detect SSH (the prompt does not show it), and `locale -a`, which only runs
+when the locale is not UTF-8 (`amr-doctor` warns about that).
+
 ## PowerShell
 
 Measured with `tests/powershell/Test-Profile.ps1` (median of 5 new shells):

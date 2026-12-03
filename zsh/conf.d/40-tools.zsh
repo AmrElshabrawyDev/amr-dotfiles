@@ -24,12 +24,16 @@ fi
 # this layout has none (the right part sits in the main prompt); PROMPT2 asks
 # for the "..." continuation text when the tab opens. That text is written
 # here instead, in the theme's white, like oh-my-posh's " ... ".
-export STARSHIP_CONFIG=${STARSHIP_CONFIG:-$AMR_DOTFILES/starship/starship.toml}
-_cached_init starship --drop 'RPROMPT=' --drop 'PROMPT2=' starship init zsh --print-full-init
+# Only when zsh uses starship (AMR_ZSH_PROMPT=starship, see ~/.zshrc).
+if [[ $AMR_ZSH_PROMPT == starship ]]; then
+  export STARSHIP_CONFIG=${STARSHIP_CONFIG:-$AMR_DOTFILES/starship/starship.toml}
+  _cached_init starship --drop 'RPROMPT=' --drop 'PROMPT2=' starship init zsh --print-full-init
+fi
+# The "..." under a command that goes on (both prompts)
 PROMPT2=$'%{\e[38;2;255;255;255m%} ... %{\e[0m%} '
 
 # The prompt shows the package manager's icon next to the Node.js version, like
-# the oh-my-posh theme. Starship cannot look at lock files, so this checks them
+# the oh-my-posh theme. The prompts cannot look at lock files, so this checks them
 # before each prompt (file tests only, no programs) and hands the icon over in
 # AMR_NODE_PM. The first file found wins, in oh-my-posh's order. The icons are
 # written as UTF-8 bytes: $'\uXXXX' fails when the locale is not UTF-8.

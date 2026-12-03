@@ -20,17 +20,17 @@ and PowerShell each had their own look.
 
 **The solution:** a small, tested setup. Tool scripts are cached so a new tab
 starts no programs. The editor's shell integration loads into zsh. One palette
-file feeds a starship prompt (zsh, bash) and an oh-my-posh prompt (PowerShell),
-built to match.
+file feeds three of the most popular prompt engines, built to look the same:
+Powerlevel10k in zsh, starship in bash and oh-my-posh in PowerShell.
 
-**The result:** a new tab opens in **0.60–0.64 s** (5× faster), a cached zsh
-start runs **0 programs** (it ran several), and each prompt starts starship
-**once** instead of twice. The two prompts match: both were rendered and
+**The result:** a new tab opens in **0.60–0.64 s** (5× faster) and a cached
+zsh start runs **0 programs** (it ran several). The prompts were rendered and
 compared color by color. See [docs/speed.md](docs/speed.md).
 
 ## Features
 
-- **Same prompt everywhere**: zsh and bash (starship) and PowerShell (oh-my-posh) show the same segments, shapes and colors.
+- **Same colors everywhere, three engines**: Powerlevel10k (zsh), starship (bash) and oh-my-posh (PowerShell) show the same segments and colors, from one palette file.
+- **Git at a glance**: in zsh and PowerShell the git segment changes color with the repo: changes, ahead, behind, or both.
 - **Know which shell you are in**: the prompt shows `zsh`, `bash` or `pwsh` next to your user name.
 - **Red or green at a glance**: the arrows between segments turn red when the last command failed.
 - **Fast on Windows**: cached init scripts; no `git version`, `dircolors` or extra starship runs on every tab.
@@ -45,7 +45,7 @@ compared color by color. See [docs/speed.md](docs/speed.md).
 | Area | Tools |
 | --- | --- |
 | Shells | zsh 5.9 + Oh My Zsh, bash 5, PowerShell 7 |
-| Prompts | starship (zsh, bash), oh-my-posh (PowerShell) |
+| Prompts | Powerlevel10k (zsh), starship (bash, and zsh if you choose it), oh-my-posh (PowerShell) |
 | Terminal | Windows Terminal (color scheme as a fragment), Git Bash on Windows |
 | Helpers | fzf, zoxide, eza (all optional) |
 | Build and tests | Node.js 22 (`node:test`), bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
@@ -56,7 +56,8 @@ compared color by color. See [docs/speed.md](docs/speed.md).
 
 - Git
 - A [Nerd Font](https://www.nerdfonts.com/), for example **MesloLGS NF**, set as your terminal font
-- For zsh and bash: [starship](https://starship.rs), and zsh (on Windows: [zsh in Git Bash](docs/zsh-on-windows.md))
+- For zsh: zsh itself (on Windows: [zsh in Git Bash](docs/zsh-on-windows.md)). The installer clones Oh My Zsh and [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
+- For bash: [starship](https://starship.rs)
 - For PowerShell 7: [oh-my-posh](https://ohmyposh.dev)
 - Optional: fzf, zoxide, eza, and the PowerShell modules PSFzf and Terminal-Icons
 
@@ -82,7 +83,7 @@ Preview what will change, then install:
 
 | Option | What you get |
 | --- | --- |
-| `--zsh` | zsh + Oh My Zsh + starship; Git Bash opens zsh |
+| `--zsh` | zsh + Oh My Zsh + Powerlevel10k; Git Bash opens zsh |
 | `--bash` | bash only, with the same prompt and aliases |
 | `--all` | `--zsh`, plus PowerShell when `pwsh` is installed |
 | `--restore` | puts back your files from the last backup |
@@ -120,6 +121,8 @@ irm https://raw.githubusercontent.com/AmrElshabrawyDev/amr-dotfiles/main/install
 | --- | --- | --- |
 | `AMR_DOTFILES` | Where the repo is (the installer writes it into the loaders) | No |
 | `AMR_START_ZSH` | `0` keeps a Git Bash tab in bash: `AMR_START_ZSH=0 bash` | No |
+| `AMR_ZSH_PROMPT` | `starship` makes zsh use starship instead of Powerlevel10k (set it in `~/.zshenv`) | No |
+| `AMR_GITSTATUS` | `off` stops Powerlevel10k's gitstatus helper; git's own commands are used, slower (set it in `~/.zshenv`) | No |
 | `STARSHIP_CONFIG` | Set it to use your own starship config instead of the repo's | No |
 
 ### Your own settings
@@ -161,11 +164,12 @@ The installer never edits these, and git ignores them:
 
 ```text
 zsh/zshrc              # loader, installed as ~/.zshrc
+zsh/p10k.zsh           # the Powerlevel10k prompt
 zsh/conf.d/            # 0*.zsh before Oh My Zsh (caches), [1-9]*.zsh after
 bash/                  # bashrc (setup), bashrc.loader (~/.bashrc), bash_profile
 shell/                 # aliases shared by zsh and bash
 powershell/            # profile.ps1, the $PROFILE loader, a local example
-starship/starship.toml # the prompt for zsh and bash
+starship/starship.toml # the prompt for bash (and zsh, if you choose it)
 oh-my-posh/            # the prompt for PowerShell
 themes/palette.json    # every color, in one place
 windows-terminal/      # the color scheme fragment (generated)
@@ -177,13 +181,18 @@ docs/                  # zsh on Windows, speed, screenshots
 
 ## Testing
 
-- **Themes** (`node:test`, 33 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt text reads at 4.5:1 or more, and the status arrows reach 3:1 against the terminal.
-- **Installer** (21 checks): dry run changes nothing, backups keep your old files, both shells start without errors, a cached zsh start runs no programs, and restore brings everything back.
+- **Themes** (`node:test`, 34 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt text reads at 4.5:1 or more, and the status arrows reach 3:1 against the terminal.
+- **Git segment** (`tests/p10k.test.zsh`, 13 checks): the Powerlevel10k git color and text for each repo state, in oh-my-posh's order.
+- **Installer** (24 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, and restore brings everything back.
 - **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, and the startup time is measured.
 - Each check was proved able to fail by breaking the code on purpose first.
 
 ```bash
 npm test
+```
+
+```bash
+zsh tests/p10k.test.zsh
 ```
 
 ```bash
@@ -193,14 +202,31 @@ bash tests/install.test.sh
 ## Key decisions
 
 - **Loaders, not symlinks:** `~/.zshrc` is a small file that reads the repo. Symlinks need admin rights or Developer Mode on Windows; a loader works everywhere, and `git pull` updates you.
-- **starship in zsh and bash, oh-my-posh in PowerShell:** each is the fastest fit for its shell. The starship config was built from the oh-my-posh theme and checked against it, so they look the same.
+- **Powerlevel10k in zsh:** it draws the prompt inside zsh and gets the git status from a helper that keeps running, so pressing Enter usually starts no program (the Node.js version is read once and kept until `node` changes). starship took about 473 ms per prompt in a git folder on Windows (measured), most of it waiting on git. It also colors the git segment by state, which starship cannot.
+- **starship stays one line away:** Powerlevel10k's README says the project now has [very limited support](https://github.com/romkatv/powerlevel10k). If a zsh update ever breaks it, `export AMR_ZSH_PROMPT=starship` in `~/.zshenv` switches back. bash always uses starship.
+- **oh-my-posh in PowerShell:** the original theme. The other two were built from it and compared with it cell by cell.
 - **A Windows Terminal fragment:** the color scheme goes in its own file, which Windows Terminal reads by itself, so `settings.json` is never edited.
 - **Report, don't install:** the installers list missing tools with the command to get them, instead of installing programs behind your back.
 
-### Known differences between the two prompts
+### Known differences between the prompts
 
-- oh-my-posh changes the git segment's color when the repo has changes or is ahead/behind; starship cannot, so it shows `⇡` `⇣` counts.
-- oh-my-posh shows a 🔒 on the second line when you run as administrator; starship has no matching segment.
+- starship (bash) cannot change the git segment's color with the repo's state, so it shows `⇡` `⇣` counts instead. Powerlevel10k and oh-my-posh do change it.
+- oh-my-posh and Powerlevel10k show a 🔒 on the second line when you run as root or administrator; starship has no matching segment.
+- Without gitstatus (`AMR_GITSTATUS=off`), Powerlevel10k uses git's own commands: the colors stay right, the text is shorter.
+
+### VS Code, Cursor and Antigravity
+
+These editors lower the contrast of colors they find too faint, which changes
+the prompt's colors. To see them as designed, set
+[`terminal.integrated.minimumContrastRatio`](https://code.visualstudio.com/docs/terminal/appearance#_minimum-contrast-ratio)
+to `1` in your settings.
+
+### Security note on gitstatus
+
+The first time zsh opens in a git folder, Powerlevel10k downloads its
+`gitstatusd` helper from GitHub. Its installer turns off the TLS certificate
+check (`curl -k`), then checks the file against a SHA-256 hash written in the
+Powerlevel10k code you cloned. To skip the download, set `AMR_GITSTATUS=off`.
 
 ## Roadmap
 
@@ -210,7 +236,7 @@ bash tests/install.test.sh
 
 ## Credits
 
-[Oh My Zsh](https://ohmyz.sh), [starship](https://starship.rs),
+[Oh My Zsh](https://ohmyz.sh), [Powerlevel10k](https://github.com/romkatv/powerlevel10k), [starship](https://starship.rs),
 [oh-my-posh](https://ohmyposh.dev), [fzf](https://github.com/junegunn/fzf),
 [zoxide](https://github.com/ajeetdsouza/zoxide) and [eza](https://github.com/eza-community/eza).
 For an eza color theme, see [eza-themes](https://github.com/eza-community/eza-themes)
