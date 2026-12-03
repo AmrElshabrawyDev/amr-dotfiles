@@ -11,6 +11,10 @@
 
 $AmrDotfiles = if ($env:AMR_DOTFILES) { $env:AMR_DOTFILES } else { Split-Path $PSScriptRoot }
 
+# -ErrorAction Ignore, never SilentlyContinue, for anything that may be missing
+# (a tool that is not installed, an alias that is not there): SilentlyContinue
+# hides the error but still adds it to $Error.
+
 # =============================
 # Cached init scripts
 # =============================
@@ -22,7 +26,7 @@ $AmrCacheDir = Join-Path $HOME '.cache\pwsh'
 
 function Get-AmrCachedInit {
     param([string]$Name, [string]$Command, [string[]]$Arguments)
-    $exe = Get-Command $Command -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $exe = Get-Command $Command -CommandType Application -ErrorAction Ignore | Select-Object -First 1
     if (-not $exe) { return $null }
     $file = Join-Path $AmrCacheDir "$Name.ps1"
     # Test-Path first: Get-Item on a missing path adds an error to $Error even
@@ -41,7 +45,7 @@ function Get-AmrCachedInit {
 }
 
 function Clear-AmrCache {
-    Remove-Item -Path (Join-Path $AmrCacheDir '*.ps1') -ErrorAction SilentlyContinue
+    Remove-Item -Path (Join-Path $AmrCacheDir '*.ps1') -ErrorAction Ignore
     Write-Host 'Cleared. Open a new tab to rebuild the cache.'
 }
 
@@ -51,7 +55,7 @@ function Clear-AmrCache {
 # Not cached: oh-my-posh caches its own script, and the line it prints holds a
 # new session id for each tab.
 $AmrTheme = Join-Path $AmrDotfiles 'oh-my-posh\amr.omp.json'
-if ((Get-Command oh-my-posh -ErrorAction SilentlyContinue) -and (Test-Path $AmrTheme)) {
+if ((Get-Command oh-my-posh -ErrorAction Ignore) -and (Test-Path $AmrTheme)) {
     oh-my-posh init pwsh --config $AmrTheme | Invoke-Expression
 }
 
@@ -80,8 +84,8 @@ Remove-Variable psrl
 # time to import, so they load the first time the shell is idle, once.
 # -Global makes them visible outside this event's own scope.
 $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {
-    Import-Module Terminal-Icons -Global -ErrorAction SilentlyContinue
-    if (Import-Module PSFzf -Global -PassThru -ErrorAction SilentlyContinue) {
+    Import-Module Terminal-Icons -Global -ErrorAction Ignore
+    if (Import-Module PSFzf -Global -PassThru -ErrorAction Ignore) {
         Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+f' -PSReadlineChordReverseHistory 'Ctrl+r'
     }
 }
@@ -94,9 +98,9 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCoun
 # ran instead of the git and npm shortcuts. Removed for this session only;
 # cat, pwd and New-Item still work.
 foreach ($name in 'gc', 'gl', 'gp', 'ni') {
-    Remove-Item -Path "Alias:$name" -Force -ErrorAction SilentlyContinue
+    Remove-Item -Path "Alias:$name" -Force -ErrorAction Ignore
 }
-Remove-Variable name -ErrorAction SilentlyContinue
+Remove-Variable name -ErrorAction Ignore
 
 # =============================
 # Aliases
@@ -117,10 +121,10 @@ function home { Set-Location ~ }
 # shell/aliases.sh has the same names and options. Only when eza is installed:
 # without it, ls stays PowerShell's Get-ChildItem. Finding eza on PATH starts
 # no program.
-if (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue) {
+if (Get-Command eza -CommandType Application -ErrorAction Ignore) {
     $env:EZA_CONFIG_DIR = Join-Path $HOME '.config\eza'
     # ls is a built-in alias (Get-ChildItem), and aliases win over functions
-    Remove-Item -Path Alias:ls -Force -ErrorAction SilentlyContinue
+    Remove-Item -Path Alias:ls -Force -ErrorAction Ignore
     function ls  { eza --icons --group-directories-first @args }   # directories first
     function ll  { eza -alh --icons --git @args }                  # details with git status
     function la  { eza -a --icons --tree @args }                   # everything, as a tree
@@ -186,7 +190,7 @@ function cvite { pnpm create vite@latest @args }
 # Only when you type it, so new tabs stay fast. fastfetch.exe runs it with your
 # own config.
 function fastfetch {
-    $exe = Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $exe = Get-Command fastfetch -CommandType Application -ErrorAction Ignore | Select-Object -First 1
     if (-not $exe) { Write-Host 'fastfetch is not installed:  scoop install fastfetch  (or winget install fastfetch)'; return }
     $file = if ($env:OS -eq 'Windows_NT') { 'windows.jsonc' } else { 'config.jsonc' }
     & $exe.Source --config (Join-Path $AmrDotfiles "fastfetch\$file") @args

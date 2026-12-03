@@ -18,6 +18,8 @@ check() { # check "name" command...
 }
 contains() { grep -qF -- "$2" "$1"; }
 lacks() { ! grep -qF -- "$2" "$1"; }
+# Passes when $1 is empty; otherwise shows it (the first 20 lines), so a CI log says why
+empty() { [[ -z $1 ]] && return 0; printf '%s\n' "$1" | head -n 20 | sed 's/^/        | /'; return 1; }
 same_tree() { diff -r "$1" "$2" >/dev/null; }
 
 export HOME=$work/home
@@ -57,7 +59,7 @@ check "Powerlevel10k is there" test -f "$HOME/.oh-my-zsh/custom/themes/powerleve
 
 echo "the installed shells start cleanly"
 zsh_err=$(cd "$HOME" && TERM=xterm-256color zsh -i -c 'print -r -- "$AMR_DOTFILES|${+functions[_cached_init]}|$AMR_ZSH_PROMPT|${+functions[p10k]}"' 2>&1 >"$work/zsh.out")
-check "zsh starts with no error output" test -z "$zsh_err"
+check "zsh starts with no error output" empty "$zsh_err"
 check "zsh loaded the repo modules and Powerlevel10k" contains "$work/zsh.out" "$repo|1|p10k|1"
 (cd "$HOME" && zsh -i -c 'print -r -- "${aliases[fastfetch]}"; zstyle -s ":completion:*:-command-:*:parameters" ignored-patterns x; print -r -- "tab hides: $x"') >"$work/zsh-extra.out" 2>/dev/null
 check "fastfetch in zsh reads the repo config" contains "$work/zsh-extra.out" "fastfetch --config \"\$AMR_DOTFILES/fastfetch/config.jsonc\""
@@ -68,20 +70,21 @@ for sh in bash zsh; do
   check "fastfetch in $sh on Windows reads windows.jsonc" contains "$work/ff-$sh.out" "fastfetch/windows.jsonc"
 done
 zsh_err=$(cd "$HOME" && TERM=xterm-256color AMR_ZSH_PROMPT=starship zsh -i -c 'print -r -- "$AMR_ZSH_PROMPT|${+functions[prompt_starship_precmd]}|${+functions[p10k]}"' 2>&1 >"$work/zsh-starship.out")
-check "zsh with AMR_ZSH_PROMPT=starship starts with no error output" test -z "$zsh_err"
+check "zsh with AMR_ZSH_PROMPT=starship starts with no error output" empty "$zsh_err"
 check "zsh with AMR_ZSH_PROMPT=starship uses starship" contains "$work/zsh-starship.out" "starship|1|0"
 if command -v strace >/dev/null 2>&1; then
   # Speed is the point of this setup: once the caches exist, opening a tab
   # must start no programs at all (each costs tens of ms on Windows)
   (cd "$HOME" && zsh -i -c exit >/dev/null 2>&1) # builds the caches
   (cd "$HOME" && strace -f -qq -e trace=execve -o "$work/strace.txt" zsh -i -c exit >/dev/null 2>&1)
-  programs=$(($(grep -c execve "$work/strace.txt") - 1))
-  check "a cached zsh start runs no programs (found $programs)" test "$programs" -eq 0
+  # The first execve is zsh itself; any other is a program started on the way
+  programs=$(grep execve "$work/strace.txt" | tail -n +2 | sed 's/.*execve("\([^"]*\)".*/\1/')
+  check "a cached zsh start runs no programs" empty "$programs"
 else
   echo "  skip  program count (strace is not installed)"
 fi
 bash_err=$(cd "$HOME" && TERM=xterm-256color AMR_START_ZSH=0 bash -i -c 'echo "$AMR_DOTFILES|$(type -t gst)|$(type -t fastfetch)"' 2>&1 >"$work/bash.out" | grep -v 'job control\|process group')
-check "bash starts with no error output" test -z "$bash_err"
+check "bash starts with no error output" empty "$bash_err"
 check "bash loaded the aliases" contains "$work/bash.out" "$repo|alias|alias"
 
 echo "reinstall"
