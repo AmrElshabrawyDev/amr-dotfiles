@@ -2,3 +2,4 @@
 oh-my-posh/*.json
 windows-terminal/*.json
 pnpm-lock.yaml
+fastfetch/*.jsonc

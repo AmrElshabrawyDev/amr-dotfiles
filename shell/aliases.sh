@@ -72,3 +72,8 @@ alias mv='mv -i'
 alias amr-doctor='bash "$AMR_DOTFILES/bin/amr-doctor"'
 # Measure how fast zsh opens and draws the prompt (Powerlevel10k vs starship)
 alias amr-bench='bash "$AMR_DOTFILES/bin/amr-bench"'
+
+# System info next to the OS logo, in this setup's colors (fastfetch/config.jsonc).
+# Only when you type it: it never runs on its own, so new tabs stay fast.
+# `command fastfetch` runs it with your own config instead.
+alias fastfetch='fastfetch --config "$AMR_DOTFILES/fastfetch/config.jsonc"'

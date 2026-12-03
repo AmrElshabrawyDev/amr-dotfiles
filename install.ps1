@@ -137,6 +137,7 @@ if (Test-Path $cache) {
 $missing = @()
 if (-not (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) { $missing += 'oh-my-posh (the prompt):  winget install JanDeDobbeleer.OhMyPosh' }
 if (-not (Get-Command zoxide -ErrorAction SilentlyContinue)) { $missing += 'zoxide (optional):  winget install ajeetdsouza.zoxide' }
+if (-not (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue)) { $missing += 'fastfetch (optional, system info):  winget install fastfetch' }
 if (-not (Get-Command fzf -ErrorAction SilentlyContinue)) { $missing += 'fzf (optional, for PSFzf):  winget install junegunn.fzf' }
 foreach ($module in 'PSFzf', 'Terminal-Icons') {
     if (-not (Get-Module -ListAvailable $module)) { $missing += "$module (optional):  Install-Module $module -Scope CurrentUser" }

@@ -59,6 +59,9 @@ echo "the installed shells start cleanly"
 zsh_err=$(cd "$HOME" && TERM=xterm-256color zsh -i -c 'print -r -- "$AMR_DOTFILES|${+functions[_cached_init]}|$AMR_ZSH_PROMPT|${+functions[p10k]}"' 2>&1 >"$work/zsh.out")
 check "zsh starts with no error output" test -z "$zsh_err"
 check "zsh loaded the repo modules and Powerlevel10k" contains "$work/zsh.out" "$repo|1|p10k|1"
+(cd "$HOME" && zsh -i -c 'print -r -- "${aliases[fastfetch]}"; zstyle -s ":completion:*:-command-:*:parameters" ignored-patterns x; print -r -- "tab hides: $x"') >"$work/zsh-extra.out" 2>/dev/null
+check "fastfetch in zsh reads the repo config" contains "$work/zsh-extra.out" "fastfetch --config \"\$AMR_DOTFILES/fastfetch/config.jsonc\""
+check "amr- and Tab hides the AMR_ variables" contains "$work/zsh-extra.out" "tab hides: AMR_* _AMR_*"
 zsh_err=$(cd "$HOME" && TERM=xterm-256color AMR_ZSH_PROMPT=starship zsh -i -c 'print -r -- "$AMR_ZSH_PROMPT|${+functions[prompt_starship_precmd]}|${+functions[p10k]}"' 2>&1 >"$work/zsh-starship.out")
 check "zsh with AMR_ZSH_PROMPT=starship starts with no error output" test -z "$zsh_err"
 check "zsh with AMR_ZSH_PROMPT=starship uses starship" contains "$work/zsh-starship.out" "starship|1|0"
@@ -72,9 +75,9 @@ if command -v strace >/dev/null 2>&1; then
 else
   echo "  skip  program count (strace is not installed)"
 fi
-bash_err=$(cd "$HOME" && TERM=xterm-256color AMR_START_ZSH=0 bash -i -c 'echo "$AMR_DOTFILES|$(type -t gst)"' 2>&1 >"$work/bash.out" | grep -v 'job control\|process group')
+bash_err=$(cd "$HOME" && TERM=xterm-256color AMR_START_ZSH=0 bash -i -c 'echo "$AMR_DOTFILES|$(type -t gst)|$(type -t fastfetch)"' 2>&1 >"$work/bash.out" | grep -v 'job control\|process group')
 check "bash starts with no error output" test -z "$bash_err"
-check "bash loaded the aliases" contains "$work/bash.out" "$repo|alias"
+check "bash loaded the aliases" contains "$work/bash.out" "$repo|alias|alias"
 
 echo "reinstall"
 sleep 1 # a new backup would get a new folder name

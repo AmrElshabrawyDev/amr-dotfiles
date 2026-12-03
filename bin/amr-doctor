@@ -42,7 +42,7 @@ else fail "Oh My Zsh is missing" "install.sh --zsh clones it"; fi
 p10k_dir=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
 if [[ -f $p10k_dir/powerlevel10k.zsh-theme ]]; then pass "Powerlevel10k: $p10k_dir"
 else note "Powerlevel10k is missing, so zsh uses starship" "install.sh --zsh clones it"; fi
-for tool in fzf zoxide eza; do
+for tool in fzf zoxide eza fastfetch; do
   if has "$tool"; then pass "$tool (optional)"; else note "$tool is not installed (optional)"; fi
 done
 

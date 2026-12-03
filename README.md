@@ -46,6 +46,7 @@ programs**. The prompts were rendered and compared color by color. See
 - **Same shortcuts in every shell**: `gst`, `gco`, `gp`, `ni`, `pnd`... mean the same in zsh, bash and PowerShell.
 - **Safe to try**: the installer backs up every file it replaces, has `--dry-run`, and `--restore` puts everything back.
 - **`amr-doctor`**: one command checks the whole setup and says what to fix.
+- **System info in the same colors**: `fastfetch` shows your OS logo, CPU, GPU, memory and disk in the palette's colors. It runs only when you type it, and shows no computer name or IP address, so a screenshot is safe to share.
 - **Readable colors**: contrast checked by tests (text 4.5:1, status arrows 3:1).
 
 ## Tech stack
@@ -55,7 +56,7 @@ programs**. The prompts were rendered and compared color by color. See
 | Shells          | zsh 5.9 + Oh My Zsh, bash 5, PowerShell 7                                                                                                                           |
 | Prompts         | Powerlevel10k (zsh), starship (bash, and zsh if you choose it), oh-my-posh (PowerShell)                                                                             |
 | Terminal        | Windows Terminal (color scheme as a fragment), Git Bash on Windows                                                                                                  |
-| Helpers         | fzf, zoxide, eza (all optional)                                                                                                                                     |
+| Helpers         | fzf, zoxide, eza, fastfetch (all optional)                                                                                                                          |
 | Build and tests | TypeScript (`strict`, run directly by Node.js), ESLint (type-aware), Prettier, Vitest, pnpm, bash and PowerShell test scripts, GitHub Actions on Ubuntu and Windows |
 
 ## Getting started
@@ -68,7 +69,7 @@ programs**. The prompts were rendered and compared color by color. See
 - For zsh: zsh itself (on Windows: [zsh in Git Bash](docs/zsh-on-windows.md)). The installer clones Oh My Zsh and [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
 - For bash: [starship](https://starship.rs)
 - For PowerShell 7: [oh-my-posh](https://ohmyposh.dev)
-- Optional: fzf, zoxide, eza, and the PowerShell modules PSFzf and Terminal-Icons
+- Optional: fzf, zoxide, eza, [fastfetch](https://github.com/fastfetch-cli/fastfetch) (`scoop install fastfetch`), and the PowerShell modules PSFzf and Terminal-Icons
 
 ### Setup
 
@@ -150,10 +151,11 @@ The installer never edits these, and git ignores them:
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `amr-doctor`                                              | Checks the setup: files, tools, line endings, icons, start time                                                                                  |
 | `amr-bench`                                               | Measures, inside a git folder: how soon the prompt shows in a new tab, when zsh has fully loaded, and each Enter, for Powerlevel10k and starship |
+| `fastfetch`                                               | System info next to the OS logo, in the palette's colors. `command fastfetch` (zsh, bash) or `fastfetch.exe` (PowerShell) uses your own config   |
 | `zconfig zsh\|local\|starship\|colors\|git`               | Opens a config file in your editor                                                                                                               |
 | `zsh-cache-clear` / `bash-cache-clear` / `Clear-AmrCache` | Rebuilds the startup cache on the next tab                                                                                                       |
 | `zsh-restore`                                             | Puts zsh back into Git after `scoop update git`                                                                                                  |
-| `pnpm build`                                              | Writes the palette into the Powerlevel10k, starship, oh-my-posh and Windows Terminal files                                                       |
+| `pnpm build`                                              | Writes the palette into the Powerlevel10k, starship, oh-my-posh, Windows Terminal and fastfetch files                                            |
 | `pnpm lint`                                               | ESLint, with type-aware rules                                                                                                                    |
 | `pnpm format`                                             | Prettier, writes the files                                                                                                                       |
 | `pnpm typecheck`                                          | Checks the TypeScript (`tsc --noEmit`)                                                                                                           |
@@ -188,6 +190,7 @@ starship/starship.toml # the prompt for bash (and zsh, if you choose it)
 oh-my-posh/            # the prompt for PowerShell
 themes/palette.json    # every color, in one place
 windows-terminal/      # the color scheme fragment (generated)
+fastfetch/config.jsonc # the system info: its lines and colors (generated)
 scripts/               # build-themes.ts, contrast.ts
 bin/amr-doctor         # the setup check
 tests/                 # theme, installer and PowerShell tests
@@ -196,10 +199,10 @@ docs/                  # zsh on Windows, speed, screenshots
 
 ## Testing
 
-- **Themes** (Vitest, 35 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt text reads at 4.5:1 or more, and the status arrows reach 3:1 against the terminal.
+- **Themes** (Vitest, 42 tests): the generated files match `palette.json`, no color is set outside the palette, all prompt and fastfetch text reads at 4.5:1 or more, the status arrows reach 3:1 against the terminal, and fastfetch shows no computer name, IP address or Wi-Fi.
 - **Git segment** (`tests/p10k.test.zsh`, 13 checks): the Powerlevel10k git color and text for each repo state, in oh-my-posh's order.
-- **Installer** (24 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, and restore brings everything back.
-- **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, and the startup time is measured.
+- **Installer** (27 checks): dry run changes nothing, backups keep your old files, zsh starts without errors with either prompt, bash too, a cached zsh start runs no programs, `fastfetch` reads the repo config, `amr-` and Tab lists only commands, and restore brings everything back.
+- **PowerShell**: the profile loads without errors, the shortcuts beat PowerShell's own `gc`, `gl`, `gp` and `ni` aliases, `gc "message"` makes one commit, `fastfetch` reads the repo config, and the startup time is measured.
 - Each check was proved able to fail by breaking the code on purpose first.
 
 ```bash
@@ -253,7 +256,7 @@ Powerlevel10k code you cloned. To skip the download, set `AMR_GITSTATUS=off`.
 
 [Oh My Zsh](https://ohmyz.sh), [Powerlevel10k](https://github.com/romkatv/powerlevel10k), [starship](https://starship.rs),
 [oh-my-posh](https://ohmyposh.dev), [fzf](https://github.com/junegunn/fzf),
-[zoxide](https://github.com/ajeetdsouza/zoxide) and [eza](https://github.com/eza-community/eza).
+[zoxide](https://github.com/ajeetdsouza/zoxide), [eza](https://github.com/eza-community/eza) and [fastfetch](https://github.com/fastfetch-cli/fastfetch).
 For an eza color theme, see [eza-themes](https://github.com/eza-community/eza-themes)
 and put the file in `~/.config/eza/theme.yml`.
 

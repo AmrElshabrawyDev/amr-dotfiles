@@ -91,10 +91,17 @@ try {
 function global:git { (`$args | ForEach-Object { "[`$_]" }) -join '' }
 
 `$kinds = @{}
-foreach (`$n in 'gc','gl','gp','ni','gs','gst','gsta','gstp','ga','gco','pni','..','prev') {
+foreach (`$n in 'gc','gl','gp','ni','gs','gst','gsta','gstp','ga','gco','pni','..','prev','fastfetch') {
     `$cmd = Get-Command `$n -ErrorAction SilentlyContinue
     `$kinds[`$n] = if (`$cmd) { "`$(`$cmd.CommandType)" } else { 'missing' }
 }
+# A fake fastfetch that prints its arguments, found first on PATH
+`$fakeDir = Join-Path ([IO.Path]::GetTempPath()) "amr-fake-fastfetch-`$PID"
+New-Item -ItemType Directory -Force -Path `$fakeDir | Out-Null
+Set-Content -Path (Join-Path `$fakeDir 'fastfetch.cmd') -Value '@echo %*' -Encoding ascii
+`$env:PATH = "`$fakeDir;`$env:PATH"
+`$fastfetchArgs = (fastfetch --pipe | Out-String).Trim()
+Remove-Item -Recurse -Force `$fakeDir
 `$idle = @(Get-EventSubscriber -SourceIdentifier PowerShell.OnIdle -ErrorAction SilentlyContinue)
 [pscustomobject]@{
     errors      = `$loadErrors
@@ -110,15 +117,17 @@ foreach (`$n in 'gc','gl','gp','ni','gs','gst','gsta','gstp','ga','gco','pni','.
     zFunction   = [bool](Get-Command z -ErrorAction SilentlyContinue)
     zCache      = Test-Path (Join-Path `$HOME '.cache\pwsh\zoxide.ps1')
     ompFound    = [bool](Get-Command oh-my-posh -ErrorAction SilentlyContinue)
+    fastfetch   = `$fastfetchArgs
 } | ConvertTo-Json -Compress -Depth 4
 "@
 
     Add-Result 'profile loads without errors' ($r.errors.Count -eq 0) ($r.errors -join ' | ')
-    foreach ($n in 'gc', 'gl', 'gp', 'ni', 'gst', 'gsta', 'ga', 'gco', 'pni', '..', 'prev') {
+    foreach ($n in 'gc', 'gl', 'gp', 'ni', 'gst', 'gsta', 'ga', 'gco', 'pni', '..', 'prev', 'fastfetch') {
         $kind = $r.kinds.$n
         Add-Result "$n is our function" ($kind -eq 'Function') "found: $kind"
     }
     Add-Result 'gc "message" commits with one message' ($r.gcMessage -eq '[commit][-m][fix the header]') $r.gcMessage
+    Add-Result 'fastfetch uses the repo config' ($r.fastfetch -like '--config *fastfetch\config.jsonc* --pipe') $r.fastfetch
     Add-Result 'gc alone opens the editor' ($r.gcEmpty -eq '[commit][--verbose]') $r.gcEmpty
     Add-Result 'ga alone adds everything' ($r.gaEmpty -eq '[add][.]') $r.gaEmpty
     Add-Result 'gst is git status (like zsh)' ($r.gstOut -eq '[status]') $r.gstOut

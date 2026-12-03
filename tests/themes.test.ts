@@ -161,3 +161,38 @@ describe("theme files", () => {
     }
   });
 });
+
+describe("fastfetch", () => {
+  interface Module {
+    type: string;
+    format?: string;
+  }
+  interface Config {
+    display: { color: Record<string, string>; percent: { color: Record<string, string> } };
+    modules: (string | Module)[];
+  }
+  // JSONC: the file starts with // comment lines
+  const config = JSON.parse(readRepoFile("fastfetch/config.jsonc").replace(/^\/\/.*$/gm, "")) as Config;
+  const { color: display, percent } = config.display;
+
+  test.each(["keys", "title", "output"])("%s text is readable (4.5:1)", (name) => {
+    const ratio = contrast(color(display, name), color(terminal, "background"));
+    expect(ratio, `${name} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test.each(["green", "yellow", "red"])("the %s usage percent is readable (4.5:1)", (name) => {
+    const ratio = contrast(color(percent.color, name), color(terminal, "background"));
+    expect(ratio, `${name} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("shows nothing private (screenshots of it get shared)", () => {
+    const modules = config.modules.map((m) => (typeof m === "string" ? { type: m } : m));
+    const types = modules.map((m) => m.type.toLowerCase());
+    for (const name of ["localip", "publicip", "wifi", "weather", "dns", "users", "host"]) {
+      expect(types, `the ${name} module`).not.toContain(name);
+    }
+    // The title shows the user name only, never the computer's name
+    const title = modules.find((m) => m.type === "title");
+    expect(title?.format).toBe("{user-name-colored}");
+  });
+});

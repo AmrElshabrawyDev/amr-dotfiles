@@ -158,6 +158,17 @@ function cnext { pnpm create next-app@latest @args }
 function cvite { pnpm create vite@latest @args }
 
 # =============================
+# fastfetch: system info next to the OS logo
+# =============================
+# In this setup's colors (fastfetch\config.jsonc), like zsh and bash. Only when
+# you type it, so new tabs stay fast. fastfetch.exe runs it with your own config.
+function fastfetch {
+    $exe = Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $exe) { Write-Host 'fastfetch is not installed:  scoop install fastfetch  (or winget install fastfetch)'; return }
+    & $exe.Source --config (Join-Path $AmrDotfiles 'fastfetch\config.jsonc') @args
+}
+
+# =============================
 # zoxide: "z name" jumps to the folder you visit most (cached)
 # =============================
 # Last, because it wraps the prompt that oh-my-posh set up.

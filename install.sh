@@ -140,7 +140,7 @@ command -v starship >/dev/null 2>&1 || missing+=("starship  (https://starship.rs
 if [[ $mode != bash ]]; then
   command -v zsh >/dev/null 2>&1 || missing+=("zsh  (Git Bash on Windows: see docs/zsh-on-windows.md)")
 fi
-for tool in fzf zoxide eza; do
+for tool in fzf zoxide eza fastfetch; do
   command -v "$tool" >/dev/null 2>&1 || missing+=("$tool  (optional)")
 done
 
