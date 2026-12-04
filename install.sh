@@ -113,9 +113,17 @@ install_loader() {
 # Restore
 # ──────────────────────────────
 if [[ $mode == restore ]]; then
-  latest=$(ls -1d "$BACKUP_ROOT"/*/ 2>/dev/null | sort | tail -n 1 || true)
+  # The newest folder with shell files in it. install.ps1 (run by --all right
+  # after this script) keeps the PowerShell profile in a folder of its own,
+  # which holds no shell files and must be skipped. Folder names sort by date.
+  latest=
+  for dir in "$BACKUP_ROOT"/*/; do
+    for file in "$dir".[!.]* "$dir"*; do
+      if [[ -f $file ]]; then latest=$dir; break; fi
+    done
+  done
   if [[ -z $latest ]]; then
-    warn "No backup found in $BACKUP_ROOT"
+    warn "No backup of shell files found in $BACKUP_ROOT"
     exit 1
   fi
   step "Restoring from $latest"

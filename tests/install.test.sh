@@ -113,6 +113,10 @@ install --bash
 check "~/.bashrc stays in bash" contains "$HOME/.bashrc" ': "${AMR_START_ZSH:=0}"'
 
 echo "restore"
+# install.sh --all runs install.ps1 right after, which keeps the PowerShell
+# profile in a newer backup folder of its own: restore must still find ~/.zshrc
+mkdir -p "$HOME/.config/amr-dotfiles-backup/99991231-235959/powershell"
+printf 'OLD-PROFILE\n' >"$HOME/.config/amr-dotfiles-backup/99991231-235959/powershell/Microsoft.PowerShell_profile.ps1"
 install --restore
 check "~/.zshrc is back" contains "$HOME/.zshrc" "OLD-ZSHRC"
 check "~/.bashrc is back" contains "$HOME/.bashrc" "OLD-BASHRC"
