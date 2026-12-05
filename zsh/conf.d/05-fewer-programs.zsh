@@ -10,6 +10,9 @@ _cached_init dircolors dircolors -b
 #    version written in. It is rebuilt when the plugin or git changes; if the
 #    plugin's version line ever changes shape, the copy is removed and the
 #    original plugin is used, unchanged.
+#    Oh My Zsh's own plugin caches the version since December 2026 (its line
+#    changed shape then), so with an up-to-date Oh My Zsh this copy is not
+#    made; it still helps an older one.
 () {
   local src=$ZSH/plugins/git/git.plugin.zsh
   local out=${ZSH_CUSTOM:-$ZSH/custom}/plugins/git/git.plugin.zsh
@@ -23,7 +26,8 @@ _cached_init dircolors dircolors -b
   local -a lines=("${(@f)$(<$src)}")
   local index=${lines[(ie)$line]}
   if (( index > $#lines )); then
-    rm -f $out
+    # Only when a copy is left: `rm` is a program, and would run on every tab
+    [[ -e $out ]] && rm -f $out
     return 0
   fi
   local version=${${(As: :)$(command git version 2>/dev/null)}[3]}

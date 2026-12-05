@@ -33,7 +33,9 @@ source <(fzf --zsh)           # starts fzf
 - **No `git version` on every tab** (`05-fewer-programs.zsh`): Oh My Zsh's git
   plugin asks git for its version to pick aliases. A copy of the plugin with
   the version written in is kept in `$ZSH_CUSTOM`, which Oh My Zsh loads
-  first. It is rebuilt when git or the plugin changes.
+  first. It is rebuilt when git or the plugin changes. Since December 2026
+  Oh My Zsh's plugin caches the version itself (for a day), so with an
+  up-to-date Oh My Zsh the copy is not needed and not made.
 - **No `dircolors` on every tab**: its output is cached the same way.
 - **Starship once per prompt**: the full init script (`--print-full-init`),
   so starship does not start a second time to fetch it. Starship's script
